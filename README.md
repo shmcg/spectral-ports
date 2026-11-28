@@ -12,7 +12,21 @@ $$
 
 Write $x_s=x(s)$. A **tensor** with these dimensions and coefficients in $K$ is a function $T:X\to K$. For the ports hypothesis over the two-element field, take $K=\mathbb{F}_2$.
 
-**Example. Joining two wires.** Put one binary wire between sites $a,b$ and another between $b,c$. A wire has coefficient $W(i,j)=1$ when its endpoint bits agree and zero otherwise. Together the wires have coefficient $W(i,j)W(k,\ell)$, where $a$ carries $i$, $b$ carries the pair $(j,k)$, and $c$ carries $\ell$. Thus the middle site has four possible indices, one for each pair of bits.
+### Binary wires
+
+**Definition.** Fix a field $K$, a finite set of sites $S$, and distinct endpoints $u,v\in S$. Give $u$ and $v$ dimension two and every other site dimension one. The **binary wire** $W_{uv}:X\to K$ is the tensor defined by
+
+$$
+W_{uv}(x)=
+\begin{cases}
+1 & \text{if } x_u=x_v,\\
+0 & \text{if } x_u\ne x_v.
+\end{cases}
+$$
+
+Here $x_u$ and $x_v$ each range over the bits 0 and 1. Every other coordinate can only be 0. With $x_u$ indexing rows and $x_v$ indexing columns, the coefficient table is the two-by-two identity matrix. In standard basis notation, suppressing the one-dimensional factors, this is $e_0\otimes e_0+e_1\otimes e_1$.
+
+**Example. Joining two wires.** Put one binary wire between sites $a,b$ and another between $b,c$. Write $W(i,j)$ for the entry of the identity matrix at row $i$, column $j$. Together the wires have coefficient $W(i,j)W(k,\ell)$, where $a$ carries $i$, $b$ carries the pair $(j,k)$, and $c$ carries $\ell$. Thus the middle site has four possible indices, one for each pair of bits.
 
 At $b$, keep the terms with $j=k$ and sum out that common bit. This sends a four-entry table $h$ at the middle site to the scalar $h(0,0)+h(1,1)$, a linear operation over the field. For fixed endpoint bits $i,\ell$, the new coefficient is
 
@@ -102,15 +116,7 @@ Fix the sites $S$. A **spectral point** $F$ assigns a nonnegative real number $F
 
 ## 4. Wires, distances, and placements
 
-For distinct sites $i,j$, the **binary wire** $W_{ij}$ gives dimension two to $i$ and $j$ and dimension one to every other site. Suppressing the one-dimensional factors, its tensor is
-
-$$
-W_{ij}=e_0\otimes e_0+e_1\otimes e_1.
-$$
-
-Its coefficient is one precisely when the endpoint indices agree. Thus its two-site matrix is the identity from the example above.
-
-A spectral point assigns the wire the value $F(W_{ij})$. Its **wire distance** in unit scale is $d_F(i,j)=\log_2 F(W_{ij})$, with $d_F(i,i)=0$ by definition. The logarithm is defined because projecting both ends onto their zero-index coordinates restricts the wire to $\mathbf{1}$. Monotonicity gives $F(W_{ij})\ge 1$. For the two-site rank example, the distance between the sites is $\log_2 2=1$.
+Fix a spectral point $F$ and let $W_{ij}$ be the binary wire from [Section 1](#binary-wires). Its **wire distance** in unit scale is $d_F(i,j)=\log_2 F(W_{ij})$, with $d_F(i,i)=0$ by definition. The logarithm is defined because projecting both ends onto their zero-index coordinates restricts the wire to $\mathbf{1}$. Monotonicity gives $F(W_{ij})\ge 1$. For the two-site rank example, the distance between the sites is $\log_2 2=1$.
 
 Given a vertex set $V$, a **spectral placement** consists of a finite site set $S$, a spectral point $F$ on $S$, and a function $f:V\to S$. This gives the vertex pair $u,v$ the distance $d(u,v)=d_F(f(u),f(v))$. Several vertices can occupy one site.
 
