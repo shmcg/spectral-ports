@@ -12,6 +12,24 @@ $$
 
 Write $x_s=x(s)$. A **tensor** with these dimensions and coefficients in $K$ is a function $T:X\to K$. For the ports hypothesis over the two-element field, take $K=\mathbb{F}_2$.
 
+**Claim.** Fix the field $K$, the sites, and their dimensions, so that the set $X$ of valid tuples is fixed. The tensors of this shape form the vector space $K^X$ of all functions from $X$ to $K$, with pointwise addition and scalar multiplication.
+
+**Proof.** By definition, a tensor of this shape is exactly a function $T:X\to K$. For tensors $T,U$ and a scalar $a\in K$, define
+
+$$
+(T+U)(x)=T(x)+U(x),\qquad (aT)(x)=a\,T(x).
+$$
+
+Both right-hand sides belong to $K$ for each $x\in X$, so these formulas again define tensors of the same shape. The zero tensor is the constant function $0_X(x)=0$, and the additive inverse of $T$ is the function $(-T)(x)=-T(x)$.
+
+Two functions on $X$ are equal if their values agree at every $x\in X$. Thus we can check each vector-space axiom at a single arbitrary $x$. For example, distributivity follows from the field law in $K$:
+
+$$
+(a(T+U))(x)=a(T(x)+U(x))=aT(x)+aU(x)=(aT+aU)(x).
+$$
+
+The same pointwise check gives associativity and commutativity of addition, the zero and inverse laws, distributivity in the scalar argument, compatibility of scalar multiplication with multiplication in $K$, and the identity law $1T=T$. These are all the vector-space axioms. $\square$
+
 ### Binary wires
 
 **Definition.** Fix a field $K$, a finite set of sites $S$, and distinct endpoints $u,v\in S$. Give $u$ and $v$ dimension two and every other site dimension one. The **binary wire** $W_{uv}:X\to K$ is the tensor defined by
@@ -35,26 +53,6 @@ $$
 $$
 
 Indeed, when the endpoints agree, exactly one choice of $t$ contributes one. When they differ, neither choice contributes. The result is a wire from $a$ to $c$. The site assignment is what makes this a *local* operation: both indices being joined belong to $b$. Later this calculation will give the triangle inequality for wire distances.
-
-We can situate tensors in a vector space as follows.
-
-**Claim.** Fix the field $K$, the sites, and their dimensions, so that the set $X$ of valid tuples is fixed. The tensors of this shape form the vector space $K^X$ of all functions from $X$ to $K$, with pointwise addition and scalar multiplication.
-
-**Proof.** By definition, a tensor of this shape is exactly a function $T:X\to K$. For tensors $T,U$ and a scalar $a\in K$, define
-
-$$
-(T+U)(x)=T(x)+U(x),\qquad (aT)(x)=a\,T(x).
-$$
-
-Both right-hand sides belong to $K$ for each $x\in X$, so these formulas again define tensors of the same shape. The zero tensor is the constant function $0_X(x)=0$, and the additive inverse of $T$ is the function $(-T)(x)=-T(x)$.
-
-Two functions on $X$ are equal if their values agree at every $x\in X$. Thus we can check each vector-space axiom at a single arbitrary $x$. For example, distributivity follows from the field law in $K$:
-
-$$
-(a(T+U))(x)=a(T(x)+U(x))=aT(x)+aU(x)=(aT+aU)(x).
-$$
-
-The same pointwise check gives associativity and commutativity of addition, the zero and inverse laws, distributivity in the scalar argument, compatibility of scalar multiplication with multiplication in $K$, and the identity law $1T=T$. These are all the vector-space axioms. $\square$
 
 There is a standard basis for this space. For each $x\in X$, let $E_x$ be the function that equals one at $x$ and zero at every other tuple. Then
 
