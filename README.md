@@ -73,7 +73,20 @@ W_{uv}(x)=
 \end{cases}
 $$
 
-Here $x_u$ and $x_v$ each range over the bits 0 and 1. Every other coordinate can only be 0. With $x_u$ indexing rows and $x_v$ indexing columns, the coefficient table is the two-by-two identity matrix. In standard basis notation, suppressing the one-dimensional factors, this is $e_0\otimes e_0+e_1\otimes e_1$.
+Here $x_u$ and $x_v$ each range over the bits 0 and 1. Every other coordinate can only be 0.
+
+**Example (a wire on two sites).** Take $S=\{u,v\}$, so $|S|=2$. The dimension function is $m(u)=m(v)=2$, giving shape $(2,2)$. Write a valid tuple as $(i,j)$ with $i=x_u$ and $j=x_v$. Using $i$ for the row and $j$ for the column, the four values of the wire are
+
+$$
+\begin{pmatrix}
+W_{uv}(0,0) & W_{uv}(0,1)\\
+W_{uv}(1,0) & W_{uv}(1,1)
+\end{pmatrix}
+=
+\begin{pmatrix}1&0\\0&1\end{pmatrix}.
+$$
+
+The diagonal entries are one because the two indices agree. In the standard basis this gives $W_{uv}=E_{(0,0)}+E_{(1,1)}$.
 
 **Example. Joining two wires.** Put one binary wire between sites $a,b$ and another between $b,c$. Write $W(i,j)$ for the entry of the identity matrix at row $i$, column $j$. Together the wires have coefficient $W(i,j)W(k,\ell)$, where $a$ carries $i$, $b$ carries the pair $(j,k)$, and $c$ carries $\ell$. Thus the middle site has four possible indices, one for each pair of bits.
 
