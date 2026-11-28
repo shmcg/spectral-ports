@@ -1,63 +1,84 @@
-# Spectral ports
+# Spectral ports over the two-element field
 
-Can the edges of a sparse graph tell us how far apart its vertices are on average? For an expander, we know one sense in which the answer is yes. Color half its vertices red and half blue. Two independent random vertices have different colors with probability $1/2$. Expansion guarantees that a random edge also sees different colors with probability bounded below by a constant.
+This Lean project develops the definitions behind the ports hypothesis in OpenAI’s *Euclidean geometry in the asymptotic spectrum of tensors* (Definition 11.1). The starting point is a matrix over the two-element field. The goal is to state an inequality about graphs.
 
-The **ports hypothesis over $\mathbb F_2$** asks for graphs that pass a larger collection of tests. In each test we assign vertices to sites, and a rule from tensor algebra gives a distance between sites. The red–blue test is one example. This Lean 4 project develops the definitions needed to state the hypothesis in OpenAI’s *Euclidean geometry in the asymptotic spectrum of tensors* (Definition 11.1).
+## 1. Tensors in coordinates
 
-## How can a tensor give two sites a distance?
+Write $K=\mathbb F_2=\{0,1\}$ for the field with addition and multiplication modulo two. In particular, $1+1=0$. The vector space $K^m$ consists of columns of $m$ elements of $K$. Its standard basis vectors $e_0,\ldots,e_{m-1}$ each have a single entry equal to one.
 
-Take four sites named $a,b,c,d$. A *site* labels one factor of a tensor product. Put one bit at $a$ and one at $c$, and give each unused site a one-dimensional factor. The **wire** $W_{ac}$ is the equality table for those bits. Its coefficient is 1 on inputs 00 and 11, and 0 on 01 and 10. The coefficients belong to $\mathbb F_2$.
+A **site** is a label for one vector space. Fix a finite set $S$ of sites and choose a dimension $m_s$ at each site $s$. In the standard bases, a **tensor** $T$ is an array with one index per site. For each tuple $x=(x_s)_{s\in S}$ with $0\le x_s<m_s$, the array has a coefficient $T(x)\in K$.
 
-Here is one way to assign this tensor a number. Color $a,b$ red and $c,d$ blue. Arrange the tensor as a matrix, using the red indices for the rows and the blue indices for the columns. Take its rank over $\mathbb F_2$. Call this rule $F$.
+With one site this is a vector. With two sites of dimensions $m$ and $n$ it is an $m\times n$ matrix. The notation $e_i\otimes e_j$ denotes the matrix with a single one at position $(i,j)$. In general, $\bigotimes_{s\in S}K^{m_s}$ denotes the vector space of these arrays, with addition coefficient by coefficient.
 
-| Wire | Matrix across the red–blue cut | $F(W)$ | Distance $\log_2 F(W)$ |
-| --- | --- | ---: | ---: |
-| $W_{ac}$ | The row is the bit at $a$ and the column is the bit at $c$. Equality gives the two-by-two identity. | 2 | 1 |
-| $W_{ab}$ | Both bits index the rows. The only column has entries $(1,0,0,1)$ in bit-string order. | 1 | 0 |
+## 2. Three operations on tensors
 
-That last column recovers the red–blue test. Distinct sites can have distance zero. For several independent wires, the matrix ranks multiply, so the logarithm counts the wires crossing the cut.
+In each definition the tensors have the same set of sites. Their local dimensions may differ.
 
-## What makes a rule a spectral point?
-
-Fix the sites. A **spectral point** $F$ assigns a nonnegative real number to every tensor on those sites, allowing arbitrary local dimensions. Cut rank is one such rule. The axioms explain which other rules the hypothesis tests.
-
-- The zero tensor has value 0 and the scalar unit has value 1.
-- If one linear map at each site transforms $B$ into $A$, then $F(A)\le F(B)$. In Lean the target comes first in `Tensor.Restricts A B`.
-- Putting two tensors in disjoint blocks at every site adds their values. Taking their tensor product and grouping factors at each site multiplies their values.
-
-One choice of $F$ now sets **all** the distances at once. For distinct sites $i,j$, set $d_F(i,j)=\log_2 F(W_{ij})$, and set $d_F(i,i)=0$. To see why a triangle inequality enters, put wires on $i,j$ and $j,k$. At the middle site, apply the linear functional that tests whether its two bits agree. The resulting tensor is the wire on $i,k$. Restriction monotonicity and multiplication give $F(W_{ik})\le F(W_{ij})F(W_{jk})$. Taking logs gives the triangle inequality for three distinct sites.
-
-## What must a port graph do?
-
-A **placement** chooses the sites, a spectral point $F$, and a map $f$ sending every graph vertex to a site. Several vertices may occupy the same site. The graph supplies the pairs to sample. The placement supplies the distances to measure.
-
-| Quantity | Experiment |
-| --- | --- |
-| Pair energy | Pick two vertices independently and uniformly. Measure the squared distance between their sites and take the average. |
-| Edge energy | Pick a uniform directed edge, counting multiplicities. Measure the same squared distance between its endpoints’ sites and take the average. |
-
-**The field has ports** if there are constants $D$ and $\gamma>0$ such that for every minimum size $N$ one can choose a regular symmetric multigraph on at least $\max(2,N)$ vertices, of degree at most $D$, satisfying
+**Restriction.** Write $A\preceq B$ if we can obtain $A$ from $B$ by applying one linear map at each site. For a two-site tensor this means $A=M B N^{\mathsf T}$ for some matrices $M,N$. In general, if $M_s$ is the matrix at site $s$, the condition is
 
 $$
-\text{pair energy} \;\le\; \gamma\,\text{edge energy}
+A(x)=\sum_y B(y)\prod_{s\in S} M_s(x_s,y_s).
 $$
 
-for **every placement** over the field. The graph can depend on $N$. The same graph must work as the sites, spectral point, and vertex assignment vary. In the balanced red–blue example, squared distance is simply the indicator of different colors, so the inequality requires at least a $1/(2\gamma)$ fraction of the edges to cross.
+The sum runs over the index tuples of $B$. Each $M_s$ has one row for each new index at $s$ and one column for each old index. All arithmetic here takes place in $K$.
 
-## Reading the Lean skeleton
+**Grouped tensor product.** In $A\otimes B$, each site receives a pair of indices $(x_s,y_s)$, one from each tensor. The coefficient at this tuple of pairs is $A(x)B(y)$. If the old dimensions at a site are $a$ and $b$, the new dimension is $ab$. For matrices this operation is the Kronecker product.
 
-| File | Declarations to inspect |
+**Direct sum.** In $A\oplus B$, each site receives $a+b$ possible indices, divided into an $A$ block and a $B$ block. If every site chooses its $A$ block, use the corresponding coefficient of $A$. If every site chooses its $B$ block, use the coefficient of $B$. A mixed choice gives zero. For matrices this is the block diagonal matrix with blocks $A$ and $B$.
+
+## 3. Spectral points
+
+Fix the sites $S$. A **spectral point** $F$ assigns a nonnegative real number $F(T)$ to each tensor on $S$, over all choices of local dimensions. It satisfies the following axioms.
+
+1. **Normalization.** Give every site dimension one, so the array has just one entry. For the arrays $\mathbf 0$ and $\mathbf 1$ with entry zero and one, respectively, $F(\mathbf 0)=0$ and $F(\mathbf 1)=1$.
+2. **Monotonicity.** If $A\preceq B$, then $F(A)\le F(B)$.
+3. **Multiplication.** $F(A\otimes B)=F(A)F(B)$.
+4. **Addition.** $F(A\oplus B)=F(A)+F(B)$.
+
+**Example.** With two sites, matrix rank over $K$ is a spectral point. Multiplying a matrix on the left and right cannot increase its rank. Ranks multiply under the Kronecker product and add under block diagonal sum. Although the matrix entries are bits, its rank is an ordinary integer. For instance, the two-by-two identity has value $2$.
+
+## 4. Wires, distances, and placements
+
+For distinct sites $i,j$, the **binary wire** $W_{ij}$ gives dimension two to $i$ and $j$ and dimension one to every other site. Suppressing the one-dimensional factors, its tensor is
+
+$$
+W_{ij}=e_0\otimes e_0+e_1\otimes e_1.
+$$
+
+Its coefficient is one precisely when the endpoint indices agree. Thus its two-site matrix is the identity from the example above.
+
+A spectral point assigns the wire the value $F(W_{ij})$. Its **wire distance** in unit scale is $d_F(i,j)=\log_2 F(W_{ij})$, with $d_F(i,i)=0$ by definition. The logarithm is defined because projecting both ends onto their zero-index coordinates restricts the wire to $\mathbf 1$. Monotonicity gives $F(W_{ij})\ge 1$. For the two-site rank example, the distance between the sites is $\log_2 2=1$.
+
+Given a vertex set $V$, a **spectral placement** consists of a finite site set $S$, a spectral point $F$ on $S$, and a function $f:V\to S$. This gives the vertex pair $u,v$ the distance $d(u,v)=d_F(f(u),f(v))$. Several vertices can occupy one site.
+
+## 5. The ports hypothesis
+
+Let $G$ be a regular symmetric multigraph with vertex set $V$ of size $n$. In coordinates, $m_{uv}=m_{vu}$ is the number of directed arcs from $u$ to $v$. Regularity means that $\sum_v m_{uv}=k$ for every $u$, where $k>0$ is the degree. There are $nk$ arcs altogether.
+
+For a placement with vertex distances $d$, define two averages.
+
+$$
+\mathrm{PairEnergy}(d)=\frac{1}{n^2}\sum_{u,v\in V}d(u,v)^2,
+\qquad
+\mathrm{EdgeEnergy}_G(d)=\frac{1}{nk}\sum_{u,v\in V}m_{uv}\,d(u,v)^2.
+$$
+
+The first samples two vertices independently and uniformly. The second samples a directed arc uniformly and uses its endpoints. Both sums are over ordered pairs.
+
+**Definition.** The field $K$ **has ports** if there exist a degree bound $D\in\mathbb N$ and a constant $\gamma>0$ with the following property. For every $N\in\mathbb N$, there exists a regular symmetric multigraph $G$ with at least $\max(2,N)$ vertices and degree at most $D$ such that **every spectral placement** of its vertices over $K$ satisfies
+
+$$
+\mathrm{PairEnergy}(d)\le\gamma\,\mathrm{EdgeEnergy}_G(d).
+$$
+
+The graph may depend on $N$. Once chosen, it must satisfy the inequality for every choice of $S$, $F$, and $f$. The proposition that this holds for $K=\mathbb F_2$ is called `F2HasPorts` in Lean.
+
+## Reading the code
+
+| Definitions above | Lean declarations |
 | --- | --- |
-| [Tensor.lean](SpectralPorts/Tensor.lean) | `Tensor.coeff` is the coefficient table. `Tensor.wire` constructs the equality table. |
-| [Placement.lean](SpectralPorts/Placement.lean) | `SpectralPoint.value` evaluates a tensor. `wireDistance` takes its log on a wire. `Placement.site` assigns a vertex to a site. |
-| [Ports.lean](SpectralPorts/Ports.lean) | `pairEnergy` and `edgeEnergy` implement the sampling averages. `F2HasPorts` specializes `HasPorts` to `ZMod 2`. |
+| Tensor coordinates, restriction, product, direct sum, binary wire | [Tensor.lean](SpectralPorts/Tensor.lean) |
+| Spectral point, wire distance, placement | [Placement.lean](SpectralPorts/Placement.lean) |
+| Regular multigraph, energies, ports | [Ports.lean](SpectralPorts/Ports.lean) |
 
-The repository states the hypothesis. The grouped product and direct sum still have `sorry` bodies. The cut-rank example and triangle argument above are exercises to formalize.
-
-To build with Elan installed, run these commands from the repository root.
-
-```sh
-lake update
-lake exe cache get
-lake build
-```
+The project currently states the hypothesis. The definitions of `Tensor.product` and `Tensor.directSum` have `sorry` bodies. With Elan installed, build from the repository root with `lake update`, `lake exe cache get`, and `lake build`, in that order.
