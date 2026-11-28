@@ -6,9 +6,19 @@ This Lean project develops the definitions behind the ports hypothesis in OpenAI
 
 Write $K=\mathbb F_2=\{0,1\}$ for the field with addition and multiplication modulo two. In particular, $1+1=0$. The vector space $K^m$ consists of columns of $m$ elements of $K$. Its standard basis vectors $e_0,\ldots,e_{m-1}$ each have a single entry equal to one.
 
-A **site** is a label for one vector space. Fix a finite set $S$ of sites and choose a dimension $m_s$ at each site $s$. In the standard bases, a **tensor** $T$ is an array with one index per site. For each tuple $x=(x_s)_{s\in S}$ with $0\le x_s<m_s$, the array has a coefficient $T(x)\in K$.
+**Start with a matrix.** A $2\times 3$ matrix $A$ has two sites, row and column. To select an entry, choose a row number and a column number. We number from zero, so $A(1,2)$ is the entry in the second row and third column.
 
-With one site this is a vector. With two sites of dimensions $m$ and $n$ it is an $m\times n$ matrix. The notation $e_i\otimes e_j$ denotes the matrix with a single one at position $(i,j)$. In general, $\bigotimes_{s\in S}K^{m_s}$ denotes the vector space of these arrays, with addition coefficient by coefficient.
+**What is a tuple of indices?** Let $S$ be a finite set. Call its elements *sites*. For each site $s$, choose a dimension $m_s$. An index tuple $x$ assigns to each site $s$ an integer in $\{0,\ldots,m_s-1\}$. Write $x_s$ for the integer assigned to $s$. In the matrix example, $S=\{\mathrm{row},\mathrm{column}\}$, and the tuple selecting $A(1,2)$ has $x_{\mathrm{row}}=1$ and $x_{\mathrm{column}}=2$. Uppercase $S$ denotes the whole set. Lowercase $s$ denotes one element of that set.
+
+**Tensor in coordinates.** A tensor in this project is specified by giving one coefficient $T(x)\in K$ for every such tuple $x$. Thus $x_s$ chooses an index at one site, $x$ collects all the choices, and $T(x)$ is the entry at that address.
+
+**Where does the basis enter?** At site $s$ we use the vector space $K^{m_s}$. Index $j$ names its standard basis vector $e_j$, the column with a single 1 in position $j$. For two sites, the pair $(i,j)$ names the basis tensor $e_i\otimes e_j$, the matrix with a single 1 at row $i$, column $j$. Every matrix has a unique expansion
+
+$$
+A=\sum_{i,j} A(i,j)\,(e_i\otimes e_j).
+$$
+
+This is what makes $A(i,j)$ a *coefficient*: it multiplies a particular basis tensor. The same construction with one basis vector from each site gives a basis of the tensor product $\bigotimes_{s\in S} K^{m_s}$. Choosing different bases can change the coefficient array of the same abstract tensor. The Lean definition fixes the standard bases and stores the coefficients directly.
 
 ## 2. Three operations on tensors
 
