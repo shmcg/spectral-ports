@@ -2,15 +2,13 @@
 
 This Lean project develops the definitions behind the ports hypothesis in OpenAI’s *Euclidean geometry in the asymptotic spectrum of tensors* (Definition 11.1). The starting point is a matrix over the two-element field. The goal is to state an inequality about graphs.
 
-## 1. Tensors in coordinates
+## 1. Tensors, sites and wires
 
-**Definition.** Let $K$ be a field. Let $S$ be a finite set whose elements are called *sites*. For each $s\in S$, choose a dimension $m_s\in\mathbb{N}$, where $\mathbb{N}$ includes zero. Define the set of valid index tuples by
+**Definition.** Let $K$ be a field. Let $S$ be a finite set whose elements are called *sites*. We label each $s \in S$ with dimension $m_s$ via a function $m: S \to \N$. Define the set of *valid index tuples* with respect $S$ and $m$, denoted $X = X(S, m)$, by
 
-$$
-X=\lbrace x:S\to\mathbb{N}\mid x(s) < m_s\text{ for every }s\in S\rbrace.
-$$
+$$X = \lbrace x:S\to\mathbb{N}\mid x(s) < m_s\text{ for every }s\in S\rbrace.$$
 
-Write $x_s=x(s)$. A **tensor** with these dimensions and coefficients in $K$ is a function $T:X\to K$. For the ports hypothesis over the two-element field, take $K=\mathbb{F}_2$.
+Write $x_s=x(s)$. A **tensor** with these dimensions and coefficients in $K$ is a function $T:X\to K$. 
 
 **Claim.** Fix the field $K$, the sites, and their dimensions, so that the set $X$ of valid tuples is fixed. The tensors of this shape form the vector space $K^X$ of all functions from $X$ to $K$, with pointwise addition and scalar multiplication.
 
