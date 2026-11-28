@@ -4,9 +4,11 @@ This Lean project develops the definitions behind the ports hypothesis in OpenAI
 
 ## 1. Tensors, sites and wires
 
-**Definition.** Let $K$ be a field. Let $S$ be a finite set whose elements are called *sites*. We label each $s \in S$ with dimension $m_s$ via a function $m: S \to \N$. Define the set of *valid index tuples* with respect $S$ and $m$, denoted $X = X(S, m)$, by
+**Definition.** Let $K$ be a field. Let $S$ be a finite set whose elements are called *sites*. We label each $s \in S$ with dimension $m_s$ via a function $m: S \to \mathbb{N}$. Define the set of *valid index tuples* with respect to $S$ and $m$, denoted $X = X(S, m)$, by
 
-$$X = \lbrace x:S\to\mathbb{N}\mid x(s) < m_s\text{ for every }s\in S\rbrace.$$
+$
+X = \lbrace x:S\to\mathbb{N}\mid x(s) < m_s\text{ for every }s\in S\rbrace.
+$
 
 Write $x_s=x(s)$. A **tensor** with these dimensions and coefficients in $K$ is a function $T:X\to K$. 
 
@@ -27,6 +29,35 @@ $$
 $$
 
 The same pointwise check gives associativity and commutativity of addition, the zero and inverse laws, distributivity in the scalar argument, compatibility of scalar multiplication with multiplication in $K$, and the identity law $1T=T$. These are all the vector-space axioms. $\square$
+
+**Claim (standard basis).** For each $x\in X$, define $E_x:X\to K$ by setting $E_x(y)=1$ if $y=x$ and $E_x(y)=0$ otherwise. The functions $E_x$ form a basis of $K^X$. Every tensor $T$ has the unique expansion
+
+$$
+T=\sum_{x\in X}T(x)E_x.
+$$
+
+**Proof.** Evaluate a linear combination with coefficients $a_x\in K$ at any $y\in X$. The only surviving term is the one indexed by $y$, so its value is $a_y$. Hence the combination equals $T$ exactly when $a_y=T(y)$ for every $y$. This proves existence and uniqueness. $\square$
+
+For a matrix of dimensions 2 by 3, these are the six matrices with a single one. The coefficient of the basis matrix with its one in row $i$ and column $j$ is precisely the entry $T(i,j)$.
+
+**Claim (tensor product over the sites).** Write $I_s$ for the valid indices at site $s$, so $X=\prod_{s\in S}I_s$. Let $V_s=K^{I_s}$ be the space of functions $I_s\to K$. There is a canonical linear isomorphism
+
+$$
+\Phi:\bigotimes_{s\in S}V_s\longrightarrow K^X,
+\qquad
+\Phi\left(\bigotimes_{s\in S}v_s\right)(x)=\prod_{s\in S}v_s(x_s).
+$$
+
+In words, choose a function $v_s$ at each site. To get a single value at the tuple $x$, evaluate each function at its own coordinate and multiply the answers. For two sites, this gives the outer product matrix with entries $u(i)v(j)$.
+
+**Proof.** The formula is linear in each local vector when all the others are held fixed. By the defining property of the tensor product, it gives a linear map $\Phi$. For each $j\in I_s$, let $e^{(s)}_j$ be the local basis function equal to one at $j$ and zero elsewhere. Then
+
+$$
+\Phi\left(\bigotimes_{s\in S}e^{(s)}_{x_s}\right)(y)
+=\prod_{s\in S}e^{(s)}_{x_s}(y_s)=E_x(y).
+$$
+
+Indeed, the product equals one precisely when $y_s=x_s$ at every site. Thus $\Phi$ sends the tensor products of the local basis vectors, which form a basis of its domain, bijectively onto the standard basis of $K^X$. It is therefore an isomorphism. $\square$
 
 ### Binary wires
 
@@ -51,22 +82,6 @@ $$
 $$
 
 Indeed, when the endpoints agree, exactly one choice of $t$ contributes one. When they differ, neither choice contributes. The result is a wire from $a$ to $c$. The site assignment is what makes this a *local* operation: both indices being joined belong to $b$. Later this calculation will give the triangle inequality for wire distances.
-
-There is a standard basis for this space. For each $x\in X$, let $E_x$ be the function that equals one at $x$ and zero at every other tuple. Then
-
-$$
-T=\sum_{x\in X} T(x)\,E_x.
-$$
-
-For a matrix of dimensions 2 by 3, these are the six matrices with a single one. The coefficient of the basis matrix with its one in row $i$ and column $j$ is precisely the entry $T(i,j)$.
-
-The sites give this basis additional structure. At site $s$, let $V_s=K^{m_s}$, with standard basis vectors $e^{(s)}_j$ indexed by the integers from zero through $m_s-1$. A tuple $x$ chooses one of these vectors at each site. The **tensor product** of the chosen vectors corresponds to the basis array $E_x$ above. This correspondence, extended linearly, identifies the two spaces as follows.
-
-$$
-\bigotimes_{s\in S} V_s \;\cong\; K^X,
-\qquad
-\bigotimes_{s\in S} e^{(s)}_{x_s} \;\longmapsto\; E_x.
-$$
 
 ### Worked examples over the two-element field
 
@@ -97,7 +112,7 @@ $$
 
 Here $E_{(1,1,0)}$ corresponds to the product of the local basis vectors $e^{(a)}_1\otimes e^{(b)}_1\otimes e^{(c)}_0$. This product supplies one of the four terms in $P$.
 
-## 2. Three operations on tensors
+### Three operations on tensors
 
 In each definition the tensors have the same set of sites. Their local dimensions may differ.
 
@@ -113,7 +128,9 @@ The sum runs over the index tuples of $B$. Each $M_s$ has one row for each new i
 
 **Direct sum.** In $A\oplus B$, each site receives $a+b$ possible indices, divided into an $A$ block and a $B$ block. If every site chooses its $A$ block, use the corresponding coefficient of $A$. If every site chooses its $B$ block, use the coefficient of $B$. A mixed choice gives zero. For matrices this is the block diagonal matrix with blocks $A$ and $B$.
 
-## 3. Spectral points
+## 2. Spectral points and placements
+
+### Spectral points
 
 Fix the sites $S$. A **spectral point** $F$ assigns a nonnegative real number $F(T)$ to each tensor on $S$, over all choices of local dimensions. It satisfies the following axioms.
 
@@ -124,13 +141,13 @@ Fix the sites $S$. A **spectral point** $F$ assigns a nonnegative real number $F
 
 **Example.** With two sites, matrix rank over $K$ is a spectral point. Multiplying a matrix on the left and right cannot increase its rank. Ranks multiply under the Kronecker product and add under block diagonal sum. Although the matrix entries are bits, its rank is an ordinary integer. For instance, the two-by-two identity has value $2$.
 
-## 4. Wires, distances, and placements
+### Wire distances and spectral placements
 
 Fix a spectral point $F$ and let $W_{ij}$ be the binary wire from [Section 1](#binary-wires). Its **wire distance** in unit scale is $d_F(i,j)=\log_2 F(W_{ij})$, with $d_F(i,i)=0$ by definition. The logarithm is defined because projecting both ends onto their zero-index coordinates restricts the wire to $\mathbf{1}$. Monotonicity gives $F(W_{ij})\ge 1$. For the two-site rank example, the distance between the sites is $\log_2 2=1$.
 
 Given a vertex set $V$, a **spectral placement** consists of a finite site set $S$, a spectral point $F$ on $S$, and a function $f:V\to S$. This gives the vertex pair $u,v$ the distance $d(u,v)=d_F(f(u),f(v))$. Several vertices can occupy one site.
 
-## 5. The ports hypothesis
+### The ports hypothesis
 
 Let $G$ be a regular symmetric multigraph with vertex set $V$ of size $n$. In coordinates, $m_{uv}=m_{vu}$ is the number of directed arcs from $u$ to $v$. Regularity means that $\sum_v m_{uv}=k$ for every $u$, where $k>0$ is the degree. There are $nk$ arcs altogether.
 
@@ -152,7 +169,7 @@ $$
 
 The graph may depend on $N$. Once chosen, it must satisfy the inequality for every choice of $S$, $F$, and $f$. The proposition that this holds for $K=\mathbb{F}_2$ is called `F2HasPorts` in Lean.
 
-## Reading the code
+### Reading the code
 
 | Definitions above | Lean declarations |
 | --- | --- |
