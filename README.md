@@ -12,17 +12,15 @@ $$
 
 Write $x_s=x(s)$. A **tensor** with these dimensions and coefficients in $K$ is a function $T:X\to K$. For the ports hypothesis over the two-element field, take $K=\mathbb{F}_2$.
 
-**Example: two endpoints of a wire.** Alice and Bob each hold a bit. Consider two rules for accepting their inputs. The first accepts only when both bits are zero. The second accepts whenever the bits agree. Write down both tables, using Alice's bit for the row and Bob's for the column, in the order 0, 1.
+**Example. Joining two wires.** Put one binary wire between sites $a,b$ and another between $b,c$. A wire has coefficient $W(i,j)=1$ when its endpoint bits agree and zero otherwise. Together the wires have coefficient $W(i,j)W(k,\ell)$, where $a$ carries $i$, $b$ carries the pair $(j,k)$, and $c$ carries $\ell$. Thus the middle site has four possible indices, one for each pair of bits.
+
+At $b$, keep the terms with $j=k$ and sum out that common bit. This sends a four-entry table $h$ at the middle site to the scalar $h(0,0)+h(1,1)$, a linear operation over the field. For fixed endpoint bits $i,\ell$, the new coefficient is
 
 $$
-A=\begin{pmatrix}1&0\\0&0\end{pmatrix},
-\qquad
-W=\begin{pmatrix}1&0\\0&1\end{pmatrix}.
+\sum_{t=0}^1 W(i,t)W(t,\ell)=W(i,\ell).
 $$
 
-Alice and Bob can implement the first rule by checking their own bits separately and multiplying the two answers. Could they do that for equality? Suppose $W(i,j)=p(i)q(j)$. Accepting $(0,0)$ forces $p(0)=q(0)=1$, and accepting $(1,1)$ forces $p(1)=q(1)=1$. But then they also accept $(0,1)$. So the equality table cannot factor into two separate checks.
-
-This is something the sites let us ask: does a rule on several inputs factor into rules on individual inputs? In matrix language, $A$ has rank one and $W$ has rank two. Later, when we define wire distances, matrix rank gives our first example: it assigns the equality wire the value two, and taking its base-two logarithm gives distance one.
+Indeed, when the endpoints agree, exactly one choice of $t$ contributes one. When they differ, neither choice contributes. The result is a wire from $a$ to $c$. The site assignment is what makes this a *local* operation: both indices being joined belong to $b$. Later this calculation will give the triangle inequality for wire distances.
 
 We can situate tensors in a vector space as follows. Fix the sites and their dimensions, so that the set $X$ of valid tuples is fixed. The tensors then form the vector space $K^X$ of all functions from $X$ to $K$. Addition and scalar multiplication are defined entry by entry. For tensors $T,U$, a scalar $a\in K$, and a tuple $x\in X$, we have
 
