@@ -1,28 +1,63 @@
 # Spectral ports
 
-Does the two-element field have ports? This Lean 4 project is a reading companion to OpenAI’s *Euclidean geometry in the asymptotic spectrum of tensors*, especially the wire construction and Definition 11.1. Start with `F2HasPorts` to see the question, or start with `Tensor.wire` to see where the geometry comes from.
+Can the edges of a sparse graph tell us how far apart its vertices are on average? For an expander, we know one sense in which the answer is yes. Color half its vertices red and half blue. Two independent random vertices have different colors with probability $1/2$. Expansion guarantees that a random edge also sees different colors with probability bounded below by a constant.
 
-## Read the quantifiers
+The **ports hypothesis over $\mathbb F_2$** asks for graphs that pass a larger collection of tests. In each test we assign vertices to sites, and a rule from tensor algebra gives a distance between sites. The red–blue test is one example. This Lean 4 project develops the definitions needed to state the hypothesis in OpenAI’s *Euclidean geometry in the asymptotic spectrum of tensors* (Definition 11.1).
 
-Choose a degree bound $D$ and an energy constant $γ>0$. For every minimum size $N$, find a regular symmetric multigraph $G$ of order at least $N$ and degree at most $D$. **After choosing the graph**, allow any spectral point on any finite set of sites and any assignment $f$ of vertices to those sites. The required inequality is
+## How can a tensor give two sites a distance?
+
+Take four sites named $a,b,c,d$. A *site* labels one factor of a tensor product. Put one bit at $a$ and one at $c$, and give each unused site a one-dimensional factor. The **wire** $W_{ac}$ is the equality table for those bits. Its coefficient is 1 on inputs 00 and 11, and 0 on 01 and 10. The coefficients belong to $\mathbb F_2$.
+
+Here is one way to assign this tensor a number. Color $a,b$ red and $c,d$ blue. Arrange the tensor as a matrix, using the red indices for the rows and the blue indices for the columns. Take its rank over $\mathbb F_2$. Call this rule $F$.
+
+| Wire | Matrix across the red–blue cut | $F(W)$ | Distance $\log_2 F(W)$ |
+| --- | --- | ---: | ---: |
+| $W_{ac}$ | The row is the bit at $a$ and the column is the bit at $c$. Equality gives the two-by-two identity. | 2 | 1 |
+| $W_{ab}$ | Both bits index the rows. The only column has entries $(1,0,0,1)$ in bit-string order. | 1 | 0 |
+
+That last column recovers the red–blue test. Distinct sites can have distance zero. For several independent wires, the matrix ranks multiply, so the logarithm counts the wires crossing the cut.
+
+## What makes a rule a spectral point?
+
+Fix the sites. A **spectral point** $F$ assigns a nonnegative real number to every tensor on those sites, allowing arbitrary local dimensions. Cut rank is one such rule. The axioms explain which other rules the hypothesis tests.
+
+- The zero tensor has value 0 and the scalar unit has value 1.
+- If one linear map at each site transforms $B$ into $A$, then $F(A)\le F(B)$. In Lean the target comes first in `Tensor.Restricts A B`.
+- Putting two tensors in disjoint blocks at every site adds their values. Taking their tensor product and grouping factors at each site multiplies their values.
+
+One choice of $F$ now sets **all** the distances at once. For distinct sites $i,j$, set $d_F(i,j)=\log_2 F(W_{ij})$, and set $d_F(i,i)=0$. To see why a triangle inequality enters, put wires on $i,j$ and $j,k$. At the middle site, apply the linear functional that tests whether its two bits agree. The resulting tensor is the wire on $i,k$. Restriction monotonicity and multiplication give $F(W_{ik})\le F(W_{ij})F(W_{jk})$. Taking logs gives the triangle inequality for three distinct sites.
+
+## What must a port graph do?
+
+A **placement** chooses the sites, a spectral point $F$, and a map $f$ sending every graph vertex to a site. Several vertices may occupy the same site. The graph supplies the pairs to sample. The placement supplies the distances to measure.
+
+| Quantity | Experiment |
+| --- | --- |
+| Pair energy | Pick two vertices independently and uniformly. Measure the squared distance between their sites and take the average. |
+| Edge energy | Pick a uniform directed edge, counting multiplicities. Measure the same squared distance between its endpoints’ sites and take the average. |
+
+**The field has ports** if there are constants $D$ and $\gamma>0$ such that for every minimum size $N$ one can choose a regular symmetric multigraph on at least $\max(2,N)$ vertices, of degree at most $D$, satisfying
 
 $$
-\mathbb E_{u,v}\,d(f(u),f(v))^2
-\leq \gamma\,\mathbb E_{u\to v}\,d(f(u),f(v))^2.
+\text{pair energy} \;\le\; \gamma\,\text{edge energy}
 $$
 
-On the left, sample two vertices independently and uniformly. On the right, sample a uniform directed arc, counting multiplicities. A common positive rescaling of the wire prices multiplies both sides by the same square, so the code uses unit scale.
+for **every placement** over the field. The graph can depend on $N$. The same graph must work as the sites, spectral point, and vertex assignment vary. In the balanced red–blue example, squared distance is simply the indicator of different colors, so the inequality requires at least a $1/(2\gamma)$ fraction of the edges to cross.
 
-## Follow one wire
+## Reading the Lean skeleton
 
-1. [Tensor.lean](SpectralPorts/Tensor.lean) gives each site a basis. A tensor coefficient takes one index per site. For distinct endpoints $u,v$, the binary wire has coefficient one precisely when the two endpoint bits agree. Every other site has a single possible index.
-2. [Placement.lean](SpectralPorts/Placement.lean) evaluates that tensor. A spectral point $F$ turns direct sums into sums, grouped tensor products into products, and local restrictions into inequalities. Its wire distance is $\log_2 F(W_{uv})$ for distinct endpoints. A placement then chooses a site for each graph vertex.
-3. [Ports.lean](SpectralPorts/Ports.lean) defines both averages and states the field-level hypothesis. Open this module and inspect `#print SpectralPorts.HasPorts` to see which choices can depend on the graph.
+| File | Declarations to inspect |
+| --- | --- |
+| [Tensor.lean](SpectralPorts/Tensor.lean) | `Tensor.coeff` is the coefficient table. `Tensor.wire` constructs the equality table. |
+| [Placement.lean](SpectralPorts/Placement.lean) | `SpectralPoint.value` evaluates a tensor. `wireDistance` takes its log on a wire. `Placement.site` assigns a vertex to a site. |
+| [Ports.lean](SpectralPorts/Ports.lean) | `pairEnergy` and `edgeEnergy` implement the sampling averages. `F2HasPorts` specializes `HasPorts` to `ZMod 2`. |
 
-## A four-site calculation
+The repository states the hypothesis. The grouped product and direct sum still have `sorry` bodies. The cut-rank example and triangle argument above are exercises to formalize.
 
-Split the sites as $\{0,1\}\mid\{2,3\}$. Flatten the wire tensor into a matrix with left indices as rows and right indices as columns. For the wire from 0 to 2, this is the two-by-two identity, of rank two. For the wire from 0 to 1, the matrix has one column with two nonzero entries, of rank one even over the two-element field. Taking base-two logarithms gives distances one and zero respectively. For a product of wires the flattenings multiply by Kronecker product up to row and column permutations, so the log-rank counts exactly the crossing wires.
+To build with Elan installed, run these commands from the repository root.
 
-## Working on the skeleton
-
-With Elan installed, run `lake update`, `lake exe cache get`, and `lake build` in the repository root. The two intentional `sorry` declarations are `Tensor.product` and `Tensor.directSum`. A first exercise is to implement the grouped product by decoding each local index into a pair. The four-site calculation above is the first proposed example to formalize. `F2HasPorts` is a proposition for study and carries no proof.
+```sh
+lake update
+lake exe cache get
+lake build
+```
