@@ -75,12 +75,11 @@ $$
 
 Here $x_u$ and $x_v$ each range over the bits 0 and 1. Every other coordinate can only be 0.
 
-**Example (a wire on two sites).** Let the two sites be $u$ and $v$. Each has dimension two, so the wire has shape $(2,2)$. The row index is the bit at $u$, and the column index is the bit at $v$. Each cell gives the corresponding wire coefficient.
+**Example (a wire on two sites).** Let the two sites be $u$ and $v$. Each has dimension two, so the wire has shape $(2,2)$. The row index is the bit at $u$, and the column index is the bit at $v$. In row and column order 0, 1, the coefficient matrix is
 
-| Row at site u | Column 0 at site v | Column 1 at site v |
-| --- | ---: | ---: |
-| 0 | 1 | 0 |
-| 1 | 0 | 1 |
+$$
+W_{uv} = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}.
+$$
 
 This is the two-by-two identity matrix. Its diagonal entries are one because the endpoint bits agree. Its standard basis expansion is
 
