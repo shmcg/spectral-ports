@@ -4,21 +4,23 @@ This Lean project develops the definitions behind the ports hypothesis in OpenAI
 
 ## 1. Tensors in coordinates
 
-Write $K=\mathbb F_2=\{0,1\}$ for the field with addition and multiplication modulo two. In particular, $1+1=0$. The vector space $K^m$ consists of columns of $m$ elements of $K$. Its standard basis vectors $e_0,\ldots,e_{m-1}$ each have a single entry equal to one.
-
-**Start with a matrix.** A $2\times 3$ matrix $A$ has two sites, row and column. To select an entry, choose a row number and a column number. We number from zero, so $A(1,2)$ is the entry in the second row and third column.
-
-**What is a tuple of indices?** Let $S$ be a finite set. Call its elements *sites*. For each site $s$, choose a dimension $m_s$. An **index tuple** is a function $x:S\to\mathbb N$ satisfying $x(s)<m_s$ for every $s\in S$ (we include zero in $\mathbb N$). The notation $x_s$ abbreviates $x(s)$, a single natural number. Equivalently, if $I_s=\{0,\ldots,m_s-1\}$, the set of legal tuples is the Cartesian product $\prod_{s\in S} I_s$. For these fixed dimensions the coefficient table has type $T:(\prod_{s\in S} I_s)\to K$. In the matrix example, $S=\{\mathrm{row},\mathrm{column}\}$, and the tuple selecting $A(1,2)$ has $x_{\mathrm{row}}=1$ and $x_{\mathrm{column}}=2$. Uppercase $S$ denotes the whole set. Lowercase $s$ denotes one element of that set.
-
-**Tensor in coordinates.** A tensor in this project is specified by giving one coefficient $T(x)\in K$ for every such tuple $x$. Thus $x_s$ chooses an index at one site, $x$ collects all the choices, and $T(x)$ is the entry at that address.
-
-**Where does the basis enter?** At site $s$ we use the vector space $K^{m_s}$. Index $j$ names its standard basis vector $e_j$, the column with a single 1 in position $j$. For two sites, the pair $(i,j)$ names the basis tensor $e_i\otimes e_j$, the matrix with a single 1 at row $i$, column $j$. Every matrix has a unique expansion
+**Definition.** Let $K$ be a field. Let $S$ be a finite set whose elements are called *sites*. For each $s\in S$, choose a dimension $m_s\in\mathbb N$, where $\mathbb N$ includes zero. Define the set of valid index tuples by
 
 $$
-A=\sum_{i,j} A(i,j)\,(e_i\otimes e_j).
+X=\{x:S\to\mathbb N\mid x(s)<m_s\text{ for every }s\in S\}.
 $$
 
-This is what makes $A(i,j)$ a *coefficient*: it multiplies a particular basis tensor. The same construction with one basis vector from each site gives a basis of the tensor product $\bigotimes_{s\in S} K^{m_s}$. Choosing different bases can change the coefficient array of the same abstract tensor. The Lean definition fixes the standard bases and stores the coefficients directly.
+Write $x_s=x(s)$. A **tensor** with these dimensions and coefficients in $K$ is a function $T:X\to K$. For the ports hypothesis over the two-element field, take $K=\mathbb F_2$.
+
+**Vector-space interpretation.** The definition above already specifies the tensor. To express it in the language of tensor products, let $I_s=\{j\in\mathbb N:j<m_s\}$ and define $V_s=K^{I_s}$, the vector space of functions from $I_s$ to $K$ with pointwise addition and scalar multiplication. This is the coordinate space usually written $K^{m_s}$. For $j\in I_s$, its standard basis vector $e^{(s)}_j$ is the function that takes value one at $j$ and zero elsewhere.
+
+Each valid tuple $x$ selects one basis vector $e^{(s)}_{x_s}$ from each $V_s$. Their tensor product is one basis vector of the full space $\bigotimes_{s\in S}V_s$. In this basis the array $T$ represents the vector
+
+$$
+\sum_{x\in X} T(x)\,\bigotimes_{s\in S} e^{(s)}_{x_s}.
+$$
+
+For example, for a two-site tensor of dimensions 2 and 3, the local spaces are $K^2$ and $K^3$. Their basis vectors give six basis matrices, each with a single one. The function $T$ gives the coefficient of each of those six matrices. The local spaces also specify where the linear maps in the definition of restriction act.
 
 ## 2. Three operations on tensors
 
