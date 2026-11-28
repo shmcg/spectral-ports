@@ -12,6 +12,8 @@ $$
 
 Write $x_s=x(s)$. A **tensor** with these dimensions and coefficients in $K$ is a function $T:X\to K$. For the ports hypothesis over the two-element field, take $K=\mathbb{F}_2$.
 
+**Why keep track of the sites?** Suppose two sites each hold a bit. The equality wire gives coefficient one to inputs 00 and 11 and zero to 01 and 10. We could list those four coefficients in a vector. The two-site description also records which bit belongs to each endpoint. That matters because a restriction allows one linear map at each endpoint. In matrix form it sends $A$ to $MAN^{\mathsf T}$, where $M$ acts on the first site and $N$ on the second. For example, the equality matrix has rank two, while any matrix made from two independent nonzero local vectors has rank one. Local maps cannot turn the latter into the former, since matrix multiplication cannot increase rank. An arbitrary linear map on the space of four coefficients could do so. Keeping the sites therefore changes which transformations are possible. For ports, we study quantities that respect these local transformations and use their values on wires to define distances.
+
 We can situate tensors in a vector space as follows. Fix the sites and their dimensions, so that the set $X$ of valid tuples is fixed. The tensors then form the vector space $K^X$ of all functions from $X$ to $K$. Addition and scalar multiplication are defined entry by entry. For tensors $T,U$, a scalar $a\in K$, and a tuple $x\in X$, we have
 
 $$
