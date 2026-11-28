@@ -7,20 +7,34 @@ This Lean project develops the definitions behind the ports hypothesis in OpenAI
 **Definition.** Let $K$ be a field. Let $S$ be a finite set whose elements are called *sites*. For each $s\in S$, choose a dimension $m_s\in\mathbb{N}$, where $\mathbb{N}$ includes zero. Define the set of valid index tuples by
 
 $$
-X=\lbrace x:S\to\mathbb{N}\mid x(s) \lt m_s\text{ for every }s\in S\rbrace.
+X=\lbrace x:S\to\mathbb{N}\mid x(s) < m_s\text{ for every }s\in S\rbrace.
 $$
 
 Write $x_s=x(s)$. A **tensor** with these dimensions and coefficients in $K$ is a function $T:X\to K$. For the ports hypothesis over the two-element field, take $K=\mathbb{F}_2$.
 
-**Vector-space interpretation.** The definition above already specifies the tensor. To express it in the language of tensor products, let $I_s=\lbrace j\in\mathbb{N}:j \lt m_s\rbrace$ and define $V_s=K^{I_s}$, the vector space of functions from $I_s$ to $K$ with pointwise addition and scalar multiplication. This is the coordinate space usually written $K^{m_s}$. For $j\in I_s$, its standard basis vector $e^{(s)}_j$ is the function that takes value one at $j$ and zero elsewhere.
-
-Each valid tuple $x$ selects one basis vector $e^{(s)}_{x_s}$ from each $V_s$. Their tensor product is one basis vector of the full space $\bigotimes_{s\in S}V_s$. In this basis the array $T$ represents the vector
+We can situate tensors in a vector space as follows. Fix the sites and their dimensions, so that the set $X$ of valid tuples is fixed. The tensors then form the vector space $K^X$ of all functions from $X$ to $K$. Addition and scalar multiplication are defined entry by entry. For tensors $T,U$, a scalar $a\in K$, and a tuple $x\in X$, we have
 
 $$
-\sum_{x\in X} T(x)\,\bigotimes_{s\in S} e^{(s)}_{x_s}.
+(T+U)(x)=T(x)+U(x),\qquad (aT)(x)=a\,T(x).
 $$
 
-For example, for a two-site tensor of dimensions 2 and 3, the local spaces are $K^2$ and $K^3$. Their basis vectors give six basis matrices, each with a single one. The function $T$ gives the coefficient of each of those six matrices. The local spaces also specify where the linear maps in the definition of restriction act.
+There is a standard basis for this space. For each $x\in X$, let $E_x$ be the function that equals one at $x$ and zero at every other tuple. Then
+
+$$
+T=\sum_{x\in X} T(x)\,E_x.
+$$
+
+For a matrix of dimensions 2 by 3, these are the six matrices with a single one. The coefficient of the basis matrix with its one in row $i$ and column $j$ is precisely the entry $T(i,j)$.
+
+The sites give this basis additional structure. At site $s$, let $V_s=K^{m_s}$, with standard basis vectors $e^{(s)}_j$ indexed by the integers from zero through $m_s-1$. A tuple $x$ chooses one of these vectors at each site. The **tensor product** of the chosen vectors corresponds to the basis array $E_x$ above. This correspondence, extended linearly, identifies the two spaces as follows.
+
+$$
+\bigotimes_{s\in S} V_s \;\cong\; K^X,
+\qquad
+\bigotimes_{s\in S} e^{(s)}_{x_s} \;\longmapsto\; E_x.
+$$
+
+The distinction matters for the next definition. A restriction specifies a linear map on each $V_s$. Together those maps determine a linear map on the whole tensor space.
 
 ## 2. Three operations on tensors
 
