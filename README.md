@@ -34,7 +34,34 @@ $$
 \bigotimes_{s\in S} e^{(s)}_{x_s} \;\longmapsto\; E_x.
 $$
 
-The distinction matters for the next definition. A restriction specifies a linear map on each $V_s$. Together those maps determine a linear map on the whole tensor space.
+### Worked examples over the two-element field
+
+**One site of dimension three.** Let the site be $a$. A valid tuple is determined by the single integer $x(a)$, which can be 0, 1, or 2. Write $T(j)$ for the value of $T$ on the tuple with $x(a)=j$. Choosing $T(0)=1$, $T(1)=0$, and $T(2)=1$ gives the vector $(1,0,1)=E_0+E_2$. If $U=(0,1,1)$ on the same site, then $T+U=(1,1,0)$. The last coordinate vanishes because $1+1=0$ in $\mathbb{F}_2$.
+
+**Two sites of different dimensions.** Let site $a$ have dimension two and site $b$ have dimension three. Write $(i,j)$ for the function $x$ with $x(a)=i$ and $x(b)=j$. Define $A$ to have value one on $(0,1)$ and $(1,2)$ and zero on the other four tuples. Using $i$ for the row and $j$ for the column gives
+
+$$
+A=\begin{pmatrix}0&1&0\\0&0&1\end{pmatrix}
+  =E_{(0,1)}+E_{(1,2)}.
+$$
+
+For example, $A(1,2)=1$. The reversed pair $(2,1)$ is outside the domain because site $a$ only allows indices 0 and 1. The matrix has six entries, so its ambient vector space has dimension six. Over $\mathbb{F}_2$ there are $2^6$ possible tensors of this shape, one for each assignment of six bits.
+
+**Three sites encoding a parity equation.** Let $a,b,c$ each have dimension two. Write their indices in that order as $(i,j,k)$. Define $P(i,j,k)=1$ when $i+j=k$ in $\mathbb{F}_2$, and set it to zero otherwise. To display all eight coefficients, fix $k$ and tabulate the remaining two indices as a matrix, with $i$ indexing rows and $j$ indexing columns.
+
+$$
+k=0:\quad \begin{pmatrix}1&0\\0&1\end{pmatrix}
+\qquad
+k=1:\quad \begin{pmatrix}0&1\\1&0\end{pmatrix}.
+$$
+
+For instance, $P(1,1,0)=1$ because $1+1=0$. Reading the ones from the two matrices gives the basis expansion
+
+$$
+P=E_{(0,0,0)}+E_{(1,1,0)}+E_{(0,1,1)}+E_{(1,0,1)}.
+$$
+
+Here $E_{(1,1,0)}$ corresponds to the product of the local basis vectors $e^{(a)}_1\otimes e^{(b)}_1\otimes e^{(c)}_0$. This product supplies one of the four terms in $P$.
 
 ## 2. Three operations on tensors
 
