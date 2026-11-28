@@ -4,15 +4,15 @@ This Lean project develops the definitions behind the ports hypothesis in OpenAI
 
 ## 1. Tensors in coordinates
 
-**Definition.** Let $K$ be a field. Let $S$ be a finite set whose elements are called *sites*. For each $s\in S$, choose a dimension $m_s\in\mathbb N$, where $\mathbb N$ includes zero. Define the set of valid index tuples by
+**Definition.** Let $K$ be a field. Let $S$ be a finite set whose elements are called *sites*. For each $s\in S$, choose a dimension $m_s\in\mathbb{N}$, where $\mathbb{N}$ includes zero. Define the set of valid index tuples by
 
 $$
-X=\{x:S\to\mathbb N\mid x(s)<m_s\text{ for every }s\in S\}.
+X=\lbrace x:S\to\mathbb{N}\mid x(s) \lt m_s\text{ for every }s\in S\rbrace.
 $$
 
-Write $x_s=x(s)$. A **tensor** with these dimensions and coefficients in $K$ is a function $T:X\to K$. For the ports hypothesis over the two-element field, take $K=\mathbb F_2$.
+Write $x_s=x(s)$. A **tensor** with these dimensions and coefficients in $K$ is a function $T:X\to K$. For the ports hypothesis over the two-element field, take $K=\mathbb{F}_2$.
 
-**Vector-space interpretation.** The definition above already specifies the tensor. To express it in the language of tensor products, let $I_s=\{j\in\mathbb N:j<m_s\}$ and define $V_s=K^{I_s}$, the vector space of functions from $I_s$ to $K$ with pointwise addition and scalar multiplication. This is the coordinate space usually written $K^{m_s}$. For $j\in I_s$, its standard basis vector $e^{(s)}_j$ is the function that takes value one at $j$ and zero elsewhere.
+**Vector-space interpretation.** The definition above already specifies the tensor. To express it in the language of tensor products, let $I_s=\lbrace j\in\mathbb{N}:j \lt m_s\rbrace$ and define $V_s=K^{I_s}$, the vector space of functions from $I_s$ to $K$ with pointwise addition and scalar multiplication. This is the coordinate space usually written $K^{m_s}$. For $j\in I_s$, its standard basis vector $e^{(s)}_j$ is the function that takes value one at $j$ and zero elsewhere.
 
 Each valid tuple $x$ selects one basis vector $e^{(s)}_{x_s}$ from each $V_s$. Their tensor product is one basis vector of the full space $\bigotimes_{s\in S}V_s$. In this basis the array $T$ represents the vector
 
@@ -26,7 +26,7 @@ For example, for a two-site tensor of dimensions 2 and 3, the local spaces are $
 
 In each definition the tensors have the same set of sites. Their local dimensions may differ.
 
-**Restriction.** Write $A\preceq B$ if we can obtain $A$ from $B$ by applying one linear map at each site. For a two-site tensor this means $A=M B N^{\mathsf T}$ for some matrices $M,N$. In general, if $M_s$ is the matrix at site $s$, the condition is
+**Restriction.** Write $A\preceq B$ if we can obtain $A$ from $B$ by applying one linear map at each site. For a two-site tensor this means $A=M B N^{\mathsf{T}}$ for some matrices $M,N$. In general, if $M_s$ is the matrix at site $s$, the condition is
 
 $$
 A(x)=\sum_y B(y)\prod_{s\in S} M_s(x_s,y_s).
@@ -42,7 +42,7 @@ The sum runs over the index tuples of $B$. Each $M_s$ has one row for each new i
 
 Fix the sites $S$. A **spectral point** $F$ assigns a nonnegative real number $F(T)$ to each tensor on $S$, over all choices of local dimensions. It satisfies the following axioms.
 
-1. **Normalization.** Give every site dimension one, so the array has just one entry. For the arrays $\mathbf 0$ and $\mathbf 1$ with entry zero and one, respectively, $F(\mathbf 0)=0$ and $F(\mathbf 1)=1$.
+1. **Normalization.** Give every site dimension one, so the array has just one entry. For the arrays $\mathbf{0}$ and $\mathbf{1}$ with entry zero and one, respectively, $F(\mathbf{0})=0$ and $F(\mathbf{1})=1$.
 2. **Monotonicity.** If $A\preceq B$, then $F(A)\le F(B)$.
 3. **Multiplication.** $F(A\otimes B)=F(A)F(B)$.
 4. **Addition.** $F(A\oplus B)=F(A)+F(B)$.
@@ -59,7 +59,7 @@ $$
 
 Its coefficient is one precisely when the endpoint indices agree. Thus its two-site matrix is the identity from the example above.
 
-A spectral point assigns the wire the value $F(W_{ij})$. Its **wire distance** in unit scale is $d_F(i,j)=\log_2 F(W_{ij})$, with $d_F(i,i)=0$ by definition. The logarithm is defined because projecting both ends onto their zero-index coordinates restricts the wire to $\mathbf 1$. Monotonicity gives $F(W_{ij})\ge 1$. For the two-site rank example, the distance between the sites is $\log_2 2=1$.
+A spectral point assigns the wire the value $F(W_{ij})$. Its **wire distance** in unit scale is $d_F(i,j)=\log_2 F(W_{ij})$, with $d_F(i,i)=0$ by definition. The logarithm is defined because projecting both ends onto their zero-index coordinates restricts the wire to $\mathbf{1}$. Monotonicity gives $F(W_{ij})\ge 1$. For the two-site rank example, the distance between the sites is $\log_2 2=1$.
 
 Given a vertex set $V$, a **spectral placement** consists of a finite site set $S$, a spectral point $F$ on $S$, and a function $f:V\to S$. This gives the vertex pair $u,v$ the distance $d(u,v)=d_F(f(u),f(v))$. Several vertices can occupy one site.
 
@@ -77,13 +77,13 @@ $$
 
 The first samples two vertices independently and uniformly. The second samples a directed arc uniformly and uses its endpoints. Both sums are over ordered pairs.
 
-**Definition.** The field $K$ **has ports** if there exist a degree bound $D\in\mathbb N$ and a constant $\gamma>0$ with the following property. For every $N\in\mathbb N$, there exists a regular symmetric multigraph $G$ with at least $\max(2,N)$ vertices and degree at most $D$ such that **every spectral placement** of its vertices over $K$ satisfies
+**Definition.** The field $K$ **has ports** if there exist a degree bound $D\in\mathbb{N}$ and a constant $\gamma>0$ with the following property. For every $N\in\mathbb{N}$, there exists a regular symmetric multigraph $G$ with at least $\max(2,N)$ vertices and degree at most $D$ such that **every spectral placement** of its vertices over $K$ satisfies
 
 $$
 \mathrm{PairEnergy}(d)\le\gamma\,\mathrm{EdgeEnergy}_G(d).
 $$
 
-The graph may depend on $N$. Once chosen, it must satisfy the inequality for every choice of $S$, $F$, and $f$. The proposition that this holds for $K=\mathbb F_2$ is called `F2HasPorts` in Lean.
+The graph may depend on $N$. Once chosen, it must satisfy the inequality for every choice of $S$, $F$, and $f$. The proposition that this holds for $K=\mathbb{F}_2$ is called `F2HasPorts` in Lean.
 
 ## Reading the code
 
