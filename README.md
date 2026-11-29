@@ -157,6 +157,30 @@ The outer tuples $p$ and $q$ stay fixed during the sum. For two matrices this fo
 
 In vector-space terms, contraction uses a bilinear pairing $\beta:U\times V\to K$ on the two chosen factors. It sends $(p'\otimes u)\otimes(v\otimes q')$ to $\beta(u,v)(p'\otimes q')$ and extends linearly. The displayed sum uses the pairing that is one on matching basis indices and zero on distinct indices. When $V=U^*$, evaluation gives a pairing without choosing a basis: $\beta(u,\lambda)=\lambda(u)$.
 
+### Tensor networks
+
+**Definition.** A tensor network over $K$ consists of finitely many tensors over $K$ and a choice of disjoint pairs of their indices. The two indices in each pair must have the same range. The unpaired indices are called *free*. To compute an output coefficient, fix the free indices, assign a common value to the two indices in each pair, and multiply the resulting tensor entries. Sum these products over all assignments to the pairs. This gives one coefficient for each tuple of free indices. If there are no free indices, the result is a scalar in $K$.
+
+**Example (matrix multiplication).** Take two matrices $A$ and $B$. Pair the column index of $A$ with the row index of $B$, leaving the row $i$ of $A$ and the column $k$ of $B$ free. At $(i,k)$ the network evaluates to
+
+$$
+\sum_j A(i,j)B(j,k)=(AB)(i,k).
+$$
+
+**Example (a path of wires).** In a tensor-network diagram, each node represents a tensor and each edge joining two nodes specifies a pair of indices to contract. In the graph tensor of the path $a-b-c$, the vertices instead name sites, and each edge supplies a wire tensor. Write $W(i,j)$ for the wire coefficient on bits $i,j$. Before any contraction, the path tensor has entries
+
+$$
+T\bigl(i,(j,k),\ell\bigr)=W(i,j)W(k,\ell).
+$$
+
+The pair $(j,k)$ is one local index at $b$ with four possible values. For instance, $T(0,(0,1),1)=1$: each wire has equal bits at its own endpoints. Grouping the bits at $b$ leaves this entry available. Pairing them for contraction makes a further choice. It yields
+
+$$
+C(i,\ell)=\sum_{t=0}^1 T\bigl(i,(t,t),\ell\bigr)=W(i,\ell).
+$$
+
+Only the middle pairs $(0,0)$ and $(1,1)$ enter this sum. Thus the same path gives a three-site tensor when we group its wire indices and a single wire between its endpoints when we contract the middle pair.
+
 ## 2. Spectral points and placements
 
 ### Spectral points
