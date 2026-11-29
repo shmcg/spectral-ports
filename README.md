@@ -236,22 +236,26 @@ Take $s=n+m$, $p=n+1$, and $\ell=1$. Each satisfying assignment to the occurring
 
 ## 2. Spectral points and placements
 
-### Spectral points
+### Spectral points, wire distances, and placements
 
-Fix the sites $S$. A **spectral point** $F$ assigns a nonnegative real number $F(T)$ to each tensor on $S$, over all choices of local dimensions. It satisfies the following axioms.
+**Definition (spectral point).** Fix a field $K$ and a finite set of sites $S$. For each shape $m:S\to\mathbb N$, let $X_m$ be its set of valid index tuples as in Section 1. Write $\mathcal T_S(K)$ for the set of all pairs $(m,T)$ where $m$ is such a shape and $T:X_m\to K$ is a coefficient function. In symbols, this is the disjoint union
+
+$$
+\mathcal T_S(K)=\bigsqcup_{m:S\to\mathbb N} K^{X_m}.
+$$
+
+A spectral point is a function $F:\mathcal T_S(K)\to\mathbb R_{\ge 0}$ satisfying the four axioms below. We abbreviate $F(m,T)$ to $F(T)$ when the shape is understood. Equivalently, $F$ gives one function on each fixed-shape space. The axioms relate those functions across shapes. For instance, knowing $F(A)$ and $F(B)$ determines $F(A\oplus B)$, whose dimension at each site is the sum of the corresponding dimensions of $A$ and $B$.
 
 1. **Normalization.** Give every site dimension one, so the array has just one entry. For the arrays $\mathbf{0}$ and $\mathbf{1}$ with entry zero and one, respectively, $F(\mathbf{0})=0$ and $F(\mathbf{1})=1$.
 2. **Monotonicity.** If $A\preceq B$, then $F(A)\le F(B)$.
 3. **Multiplication.** $F(A\otimes B)=F(A)F(B)$.
 4. **Addition.** $F(A\oplus B)=F(A)+F(B)$.
 
-**Example.** With two sites, matrix rank over $K$ is a spectral point. Multiplying a matrix on the left and right cannot increase its rank. Ranks multiply under the Kronecker product and add under block diagonal sum. Although the matrix entries are bits, its rank is an ordinary integer. For instance, the two-by-two identity has value $2$.
+**Example.** With two sites, matrix rank over $K$ is a spectral point. Multiplying a matrix on the left and right cannot increase its rank. Ranks multiply under the Kronecker product and add under block diagonal sum. The same rank function accepts rectangular matrices of every shape over the fixed field. For instance, the two-by-two identity has value $2$.
 
-### Wire distances and spectral placements
+**Definition (wire distance).** Fix a spectral point $F$ and let $W_{ij}$ be the binary wire from [Section 1](#binary-wires). Its **wire distance** in unit scale is $d_F(i,j)=\log_2 F(W_{ij})$, with $d_F(i,i)=0$ by definition. The logarithm is defined because projecting both ends onto their zero-index coordinates restricts the wire to $\mathbf{1}$. Monotonicity gives $F(W_{ij})\ge 1$. For the two-site rank example, the distance between the sites is $\log_2 2=1$.
 
-Fix a spectral point $F$ and let $W_{ij}$ be the binary wire from [Section 1](#binary-wires). Its **wire distance** in unit scale is $d_F(i,j)=\log_2 F(W_{ij})$, with $d_F(i,i)=0$ by definition. The logarithm is defined because projecting both ends onto their zero-index coordinates restricts the wire to $\mathbf{1}$. Monotonicity gives $F(W_{ij})\ge 1$. For the two-site rank example, the distance between the sites is $\log_2 2=1$.
-
-Given a vertex set $V$, a **spectral placement** consists of a finite site set $S$, a spectral point $F$ on $S$, and a function $f:V\to S$. This gives the vertex pair $u,v$ the distance $d(u,v)=d_F(f(u),f(v))$. Several vertices can occupy one site.
+**Definition (spectral placement).** A placement of a vertex set $V$ is a triple $(S,F,f)$ consisting of a finite site set $S$, a spectral point $F$ on $S$, and a function $f:V\to S$. This gives the vertex pair $u,v$ the distance $d(u,v)=d_F(f(u),f(v))$. Several vertices can occupy one site.
 
 For a tensor network with node set $V$, this gives a placement of its nodes. Evaluating their distances requires only the node assignment and the spectral point. The local tensors and paired slots specify a separate operation, network contraction. In the ports hypothesis below, $V$ is the vertex set of a graph, and its edges specify which vertex pairs enter the edge energy. The definition also gives distances for pairs with no edge between them.
 
