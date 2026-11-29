@@ -206,9 +206,33 @@ $$
 
 **Example (edge labels on a simplicial complex).** Assign a bit $x_e$ to each edge of a finite simplicial complex. At each triangle with boundary edges $e,f,g$, put a three-slot tensor that accepts exactly when $x_e+x_f+x_g=0$ modulo two. Use an equality tensor at each edge to share its bit among the triangles containing it. An edge in no triangle contributes a scalar 2. Over $\mathbb Q$ the contraction counts the binary edge labelings satisfying every triangle equation, called 1-cocycles over $\mathbb F_2$. For a single filled triangle the count is four: any two bits determine the third. For its unfilled boundary the count is eight. These complexes have the same vertices and edges. The triangle tensor records the extra face.
 
-**Application (counting satisfying assignments).** Take the variable–clause incidence graph of a CNF formula, with one edge for each literal occurrence. Each edge carries a bit giving the underlying variable's value. At each variable, place an equality tensor that returns one when all its occurrence bits agree. At each clause, place the truth table of its disjunction, applying each literal's sign. Use coefficients in $\mathbb{Q}$ so that summing ones gives the exact count. For a formula in which every variable occurs, each satisfying assignment gives exactly one edge labeling with product one, and every other labeling contributes zero. Thus contracting all edges gives the number of satisfying assignments. Each unused variable contributes an additional factor of two.
+#### Application to counting satisfying assignments
 
-OpenAI's October 2026 SAT preprint uses fast Boolean tensor-network contraction to obtain its sharper bounds for exact counting. The incidence graph explains how a count can be a contraction. The algorithm also constructs encodings that control the number of wires and the vertex degrees. [Contraction theorem and SAT encodings in the paper](https://github.com/openai/math/blob/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex)
+**The contraction problem.** The input is a bipartite multigraph $G$ and a description of a tensor $T_v$ at each vertex. Each edge carries one bit. Write $\delta(v)$ for the ordered list of edges incident to $v$. Given an assignment $x$ of bits to all edges, the tuple $x|_{\delta(v)}$ selects one entry of $T_v$. The output is the single ring element
+
+$$
+Z=\sum_{x\in\{0,1\}^{E(G)}}\prod_{v\in V(G)}T_v(x|_{\delta(v)}).
+$$
+
+Direct evaluation visits all $2^{|E(G)|}$ edge assignments. The following algorithm computes the same sum.
+
+**Boolean tensor contraction theorem (OpenAI, October 2026).** Fix positive constants $C,A,b$ and a polynomial bound on the number of vertices. Let $s\ge 2$ be an integer and $L$ the total bit length of the graph and tensor descriptions. Assume:
+
+- The graph has at most $Cs$ edges, at most the specified polynomial in $s$ vertices, and maximum degree at most $\lceil s^{9/10}\rceil$.
+- Tensor entries lie in the ring $R=(\mathbb Z/2^p\mathbb Z)[t]/(t^\ell)$ for integers $1\le p,\ell\le Cs$. An element is a polynomial of degree below $\ell$ with coefficients modulo $2^p$; multiplication discards terms of degree at least $\ell$.
+- Given a vertex and a bit for each incident edge, a uniform procedure computes the selected entry from the input in at most $(s+L)^b 2^{A s^{9/10}}$ time and $(s+L)^b$ space.
+
+Then a deterministic algorithm computes $Z$ exactly in $R$ using
+
+$$
+(s+L)^{O(1)}\,2^{O(s/\sqrt{\log s})}
+$$
+
+bit operations and $(s+L)^{O(1)}$ bits of space. The constants depend only on the fixed bounds above. “Boolean” specifies the two choices per edge. The parameter $p$ controls how much counting information the output retains.
+
+**Applying the theorem to a formula.** Let a $k$-CNF have $n$ declared variables and $m$ clauses, with $k$ fixed. Give each clause its satisfaction table and require all occurrences of each variable to agree. To bound vertex degrees, implement each high-degree equality constraint by a tree of three-slot equality tensors. A common bit on the leaves extends uniquely to the tree. Subdivide each edge with a two-slot equality tensor to make the resulting graph bipartite. These steps preserve the count and give $O_k(n+m)$ wires with maximum degree at most $\max(k,3)$.
+
+Take $s=n+m$, $p=n+1$, and $\ell=1$. Each satisfying assignment to the occurring variables contributes one. Multiply by $2^u$ for the $u$ unused variables. Since the total count is at most $2^n$, its residue modulo $2^{n+1}$ determines it exactly. At bounded clause density $m\le Dn$, the resulting time is $(n+m)^{O_{k,D}(1)}2^{O_{k,D}(n/\sqrt{\log n})}$. For arbitrary density, the paper uses a separate reduction to networks with $O_k(n\log\log n)$ wires and obtains time $(n+m)^{O_k(1)}2^{O_k(n\log\log n/\sqrt{\log n})}$. Both bounds use polynomial space. [Contraction theorem and SAT encodings in the paper](https://github.com/openai/math/blob/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex)
 
 ## 2. Spectral points and placements
 
