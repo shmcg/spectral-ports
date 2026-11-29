@@ -152,9 +152,9 @@ Here $x_u$ and $x_v$ each range over the bits 0 and 1. Every other coordinate ca
 
 **Example (a wire on two sites).** Let the two sites be $u$ and $v$. Each has dimension two, so the wire has shape $(2,2)$. The row index is the bit at $u$, and the column index is the bit at $v$. In row and column order 0, 1, the coefficient matrix is
 
-$$
+```math
 W_{uv} = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}.
-$$
+```
 
 This is the two-by-two identity matrix. Its diagonal entries are one because the endpoint bits agree. Its standard basis expansion is
 
@@ -183,20 +183,20 @@ $$
 
 **Two sites of different dimensions.** Let site $a$ have dimension two and site $b$ have dimension three. Write $(i,j)$ for the function $x$ with $x(a)=i$ and $x(b)=j$. Define $A$ to have value one on $(0,1)$ and $(1,2)$ and zero on the other four tuples. Using $i$ for the row and $j$ for the column gives
 
-$$
+```math
 A=\begin{pmatrix}0&1&0\\0&0&1\end{pmatrix}
   =E_{(0,1)}+E_{(1,2)}.
-$$
+```
 
 For example, $A(1,2)=1$. The reversed pair $(2,1)$ is outside the domain because site $a$ only allows indices 0 and 1. The matrix has six entries, so its ambient vector space has dimension six. Over $\mathbb{F}_2$ there are $2^6$ possible tensors of this shape, one for each assignment of six bits.
 
 **Three sites encoding a parity equation.** Let $a,b,c$ each have dimension two. Write their indices in that order as $(i,j,k)$. Define $P(i,j,k)=1$ when $i+j=k$ in $\mathbb{F}_2$, and set it to zero otherwise. To display all eight coefficients, fix $k$ and tabulate the remaining two indices as a matrix, with $i$ indexing rows and $j$ indexing columns.
 
-$$
+```math
 k=0:\quad \begin{pmatrix}1&0\\0&1\end{pmatrix}
 \qquad
 k=1:\quad \begin{pmatrix}0&1\\1&0\end{pmatrix}.
-$$
+```
 
 For instance, $P(1,1,0)=1$ because $1+1=0$. Reading the ones from the two matrices gives the basis expansion
 
