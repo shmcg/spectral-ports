@@ -24,25 +24,22 @@ structure Tensor (K : Type) (s : ℕ) where
 
 Here `s` is the number of sites, so a site `i : Fin s` is a natural number smaller than `s`. For a tensor `T`, the number `T.dim i` is the dimension at site `i`. A valid tuple `x` assigns to each site `i` a coordinate `x i : Fin (T.dim i)`. The type records the bound at that particular site. Reading the entry at the whole tuple is written `T.coeff x`.
 
-For a concrete example, paste the following into a Lean file in this project. The import supplies the declaration above. Site 0 denotes the row and site 1 the column.
+The following Lean example defines the $n\times n$ identity matrix over the two-element field for every natural number $n$. Site 0 is the row and site 1 is the column.
 
 ```lean
 import SpectralPorts.Tensor
 
 open SpectralPorts
 
-def identityTensor : Tensor (ZMod 2) 2 where
-  dim := fun _ => 2
+def identityTensor (n : ℕ) : Tensor (ZMod 2) 2 where
+  dim := fun _ => n
   coeff := fun x => if x 0 = x 1 then 1 else 0
 
--- Give site 0 coordinate 0 and site 1 coordinate 1.
-def offDiagonal : Fin 2 → Fin 2 := fun i => i
-
-example : identityTensor.coeff offDiagonal = 0 := by decide
-example : identityTensor.coeff (fun _ => 1) = 1 := by decide
+example (n : ℕ) (x : Fin 2 → Fin n) :
+    (identityTensor n).coeff x = (if x 0 = x 1 then 1 else 0) := rfl
 ```
 
-In `Tensor (ZMod 2) 2`, the first 2 specifies arithmetic modulo two, and the last 2 counts sites. The separate line `dim := fun _ => 2` gives each site two coordinates. The examples read entries $(0,1)$ and $(1,1)$ of the identity matrix.
+The final `2` in `Tensor (ZMod 2) 2` counts the row and column sites. The line `dim := fun _ => n` gives each site $n$ possible indices. Thus `x 0` selects the row and `x 1` selects the column. The proof `rfl` works because unfolding `identityTensor` gives exactly the displayed entry formula.
 
 **Claim.** Fix the field $K$, the sites, and their dimensions, so that the set $X$ of valid tuples is fixed. The tensors of this shape form the vector space $K^X$ of all functions from $X$ to $K$, with pointwise addition and scalar multiplication.
 
