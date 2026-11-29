@@ -87,15 +87,20 @@ $$
 W_{uv} = E_{(0,0)} + E_{(1,1)}.
 $$
 
-**Example. Joining two wires.** Put one binary wire between sites $a,b$ and another between $b,c$. Write $W(i,j)$ for the entry of the identity matrix at row $i$, column $j$. Together the wires have coefficient $W(i,j)W(k,\ell)$, where $a$ carries $i$, $b$ carries the pair $(j,k)$, and $c$ carries $\ell$. Thus the middle site has four possible indices, one for each pair of bits.
-
-At $b$, keep the terms with $j=k$ and sum out that common bit. This sends a four-entry table $h$ at the middle site to the scalar $h(0,0)+h(1,1)$, a linear operation over the field. For fixed endpoint bits $i,\ell$, the new coefficient is
+**Definition (contraction at site $b$).** Let the sites be $a,b,c$, in that order. Let $A$ have shape $(2,2,1)$ and $B$ have shape $(1,2,2)$. Write $A(i,j)$ for $A(i,j,0)$ and $B(k,\ell)$ for $B(0,k,\ell)$. Define $A\star_b B$ to be the tensor of shape $(2,1,2)$ with entries
 
 $$
-\sum_{t=0}^1 W(i,t)W(t,\ell)=W(i,\ell).
+(A\star_b B)(i,0,\ell)
+:=\sum_{t\in\{0,1\}} A(i,t)\,B(t,\ell).
 $$
 
-Indeed, when the endpoints agree, exactly one choice of $t$ contributes one. When they differ, neither choice contributes. The result is a wire from $a$ to $c$. The site assignment is what makes this a *local* operation: both indices being joined belong to $b$. Later this calculation will give the triangle inequality for wire distances.
+The outer indices $i$ and $\ell$ are fixed. The sum runs over the two ways to give the middle indices $j$ and $k$ a common value $t$. After summing, site $b$ has dimension one, so its only index is zero.
+
+**Example (joining two wires).** Take $A=W_{ab}$ and $B=W_{bc}$. The product $W_{ab}(i,t)W_{bc}(t,\ell)$ is one precisely when $i=t=\ell$. If $i=\ell$, exactly one value of $t$ contributes one. If $i\ne\ell$, both terms are zero. These are exactly the coefficients of the wire from $a$ to $c$, so
+
+$$
+W_{ab}\star_b W_{bc}=W_{ac}.
+$$
 
 ### Worked examples over the two-element field
 
