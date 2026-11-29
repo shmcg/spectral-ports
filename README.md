@@ -177,6 +177,8 @@ $$
 W_{ab}\star_b W_{bc}=W_{ac}.
 $$
 
+**Lean theorem.** `Tensor.wire_restricts_product` expresses this calculation as $W_{ac}\preceq W_{ab}\otimes W_{bc}$. The right side is the resource: two wires. The left side is what the local maps produce. The helper lemma `Tensor.sum_wire` says that when a sum is weighted by a wire, only the two assignments indexed by its shared bit contribute. Applying it once per wire leaves two bits at $b$. Testing equality there leaves precisely the single sum over $t$ above. [Wire.lean](SpectralPorts/Wire.lean)
+
 ### Worked examples over the two-element field
 
 **One site of dimension three.** Let the site be $a$. A valid tuple is determined by the single integer $x(a)$, which can be 0, 1, or 2. Write $T(j)$ for the value of $T$ on the tuple with $x(a)=j$. Choosing $T(0)=1$, $T(1)=0$, and $T(2)=1$ gives the vector $(1,0,1)=E_0+E_2$. If $U=(0,1,1)$ on the same site, then $T+U=(1,1,0)$. The last coordinate vanishes because $1+1=0$ in $\mathbb{F}_2$.
@@ -218,9 +220,23 @@ $$
 
 The sum runs over the index tuples of $B$. Each $M_s$ has one row for each new index at $s$ and one column for each old index. All arithmetic here takes place in $K$.
 
+Restriction is reflexive: the identity matrix at each site witnesses $A\preceq A$. It is also transitive. If $N_s$ takes $C$ to $B$ locally and $M_s$ takes $B$ to $A$, their composite $M_sN_s$ at each site witnesses $A\preceq C$. These are `Tensor.Restricts.refl` and `Tensor.Restricts.trans`.
+
 **Grouped tensor product.** In $A\otimes B$, each site receives a pair of indices $(x_s,y_s)$, one from each tensor. The coefficient at this tuple of pairs is $A(x)B(y)$. If the old dimensions at a site are $a$ and $b$, the new dimension is $ab$. For matrices this operation is the Kronecker product.
 
+In Lean, `Tensor.pairIndex A B (x,y)` pairs the indices at every site. The theorem `Tensor.coeff_product` says that looking up this entry gives exactly `A.coeff x * B.coeff y`.
+
+**Claim (restriction under products).** If $A\preceq A'$ and $B\preceq B'$, then $A\otimes B\preceq A'\otimes B'$. To see the local map, let $M_s$ and $N_s$ witness the two restrictions. At site $s$, the new map has entry
+
+$$
+P_s((i,j),(u,v))=M_s(i,u)N_s(j,v).
+$$
+
+Summing over the old index pairs amounts to summing independently over a tuple for $A'$ and a tuple for $B'$. The restriction formula therefore factors into the product of the two original formulas, giving $A(x)B(y)$ as required. [Lean proof of `Tensor.Restricts.product`](SpectralPorts/Operations.lean)
+
 **Direct sum.** In $A\oplus B$, each site receives $a+b$ possible indices, divided into an $A$ block and a $B$ block. If every site chooses its $A$ block, use the corresponding coefficient of $A$. If every site chooses its $B$ block, use the coefficient of $B$. A mixed choice gives zero. For matrices this is the block diagonal matrix with blocks $A$ and $B$.
+
+For a nonempty site set, `Tensor.coeff_directSum_left` and `Tensor.coeff_directSum_right` recover the two original coefficient tables. The theorem `Tensor.coeff_directSum_mixed` gives zero as soon as one site chooses the left block and another chooses the right. With no sites there is one empty tuple, and both blocks contribute to that entry. Thus the direct sum of scalars $a,b$ has coefficient $a+b$ (`Tensor.coeff_directSum_empty`).
 
 **Contraction.** Choose one index of each tensor to pair. Let both indices range over $I=\{0,\ldots,d-1\}$. Let $P$ be the set of valid tuples for all remaining indices of the first tensor, and $Q$ the corresponding set for the second. Write the coefficient functions as $A:P\times I\to K$ and $B:I\times Q\to K$. Their contraction along the chosen indices is the tensor $C:P\times Q\to K$ defined by
 
