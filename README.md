@@ -181,6 +181,10 @@ $$
 
 Only the middle pairs $(0,0)$ and $(1,1)$ enter this sum. Thus the same path gives a three-site tensor when we group its wire indices and a single wire between its endpoints when we contract the middle pair.
 
+**Application (counting satisfying assignments).** Take the variable–clause incidence graph of a CNF formula, with one edge for each literal occurrence. Each edge carries a bit giving the underlying variable's value. At each variable, place an equality tensor that returns one when all its occurrence bits agree. At each clause, place the truth table of its disjunction, applying each literal's sign. Use coefficients in $\mathbb{Q}$ so that summing ones gives the exact count. For a formula in which every variable occurs, each satisfying assignment gives exactly one edge labeling with product one, and every other labeling contributes zero. Thus contracting all edges gives the number of satisfying assignments. Each unused variable contributes an additional factor of two.
+
+OpenAI's October 2026 SAT preprint uses fast Boolean tensor-network contraction to obtain its sharper bounds for exact counting. The incidence graph explains how a count can be a contraction. The algorithm also constructs encodings that control the number of wires and the vertex degrees. [Contraction theorem and SAT encodings in the paper](https://github.com/openai/math/blob/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex)
+
 ## 2. Spectral points and placements
 
 ### Spectral points
