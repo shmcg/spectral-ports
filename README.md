@@ -14,7 +14,28 @@ Write $x_s=x(s)$. In coordinates, a **tensor** of this shape is specified by its
 
 **Example (a square matrix).** An $n\times n$ matrix over $K$ has two sites, row and column. Its dimension function assigns $n$ to each site, so its shape is $(n,n)$. Writing a valid tuple as $(i,j)$, the matrix is the function that sends $(i,j)$ to its entry in row $i$ and column $j$. The valid indices satisfy $0\le i<n$ and $0\le j<n$. For example, a $2\times 2$ matrix has indices 0 and 1 at each site. Counting from 0 through $n$ inclusive would give $n+1$ choices per site.
 
-**In Lean.** The declaration in [Tensor.lean](SpectralPorts/Tensor.lean) packages the shape and a vector in its indexed tensor product:
+**Example (the matrix multiplication tensor).** Fix $n\ge 1$. The tensor $M_n$ describes multiplication of two $n\times n$ matrices over $K$. It has three sites: the first input, the second input, and the output. An index at each site names one matrix entry, so it is convenient to label it by a pair $(i,j)$ of row and column indices. There are $n^2$ choices per site, giving shape $(n^2,n^2,n^2)$. In the numbered-index convention above, the pair $(i,j)$ is index $ni+j$.
+
+The coefficient at a tuple of three such pairs answers a specific question: does the product of the selected input entries contribute to the selected output entry? The matrix product rule gives
+
+$$
+M_n\bigl((i,j),(k,\ell),(p,q)\bigr)=
+\begin{cases}
+1 & \text{if } i=p,\ j=k,\ \ell=q,\\
+0 & \text{otherwise}.
+\end{cases}
+$$
+
+For example, take $n=2$ and fix the output index $(0,1)$. Exactly two input pairs have coefficient one: first entry $(0,0)$ with second entry $(0,1)$, and first entry $(0,1)$ with second entry $(1,1)$. Multiplying the indicated entries and adding gives
+
+$$
+(AB)_{01}=A_{00}B_{01}+A_{01}B_{11}.
+$$
+
+The coefficients of $M_n$ depend only on $n$ and the field. The same tensor gives the multiplication rule for every choice of input matrices $A,B$.
+
+
+**The square-matrix example in Lean.** The declaration in [Tensor.lean](SpectralPorts/Tensor.lean) packages the shape and a vector in its indexed tensor product:
 
 ```lean
 structure Tensor (K : Type) [Field K] (s : ℕ) where
