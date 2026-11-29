@@ -59,6 +59,18 @@ $$
 
 The same pointwise check gives associativity and commutativity of addition, the zero and inverse laws, distributivity in the scalar argument, compatibility of scalar multiplication with multiplication in $K$, and the identity law $1T=T$. These are all the vector-space axioms. $\square$
 
+**Lean proof (fixed shape).** Fix `m` once and give the valid tuples a name. The following snippets use `import Mathlib`.
+
+```lean
+abbrev IndexTuple {s : ℕ} (m : Fin s → ℕ) :=
+  (i : Fin s) → Fin (m i)
+
+example (K : Type) [Field K] {s : ℕ} (m : Fin s → ℕ) :
+    Module K (IndexTuple m → K) := inferInstance
+```
+
+Lean calls a vector space over a field a `Module`. The argument to `inferInstance` is implicit: Lean reads the goal and finds the existing pointwise module structure on functions. This applies to the type of coefficient tables for this particular `m`. The bundled type `Tensor K s` also allows other shapes. To prove a particular equality of tables pointwise, use `funext x` to reduce the goal to equality of their entries at `x`.
+
 **Claim (standard basis).** For each $x\in X$, define $E_x:X\to K$ by setting $E_x(y)=1$ if $y=x$ and $E_x(y)=0$ otherwise. The functions $E_x$ form a basis of $K^X$. Every tensor $T$ has the unique expansion
 
 $$
@@ -68,6 +80,15 @@ $$
 **Proof.** Evaluate a linear combination with coefficients $a_x\in K$ at any $y\in X$. The only surviving term is the one indexed by $y$, so its value is $a_y$. Hence the combination equals $T$ exactly when $a_y=T(y)$ for every $y$. This proves existence and uniqueness. $\square$
 
 For a matrix of dimensions 2 by 3, these are the six matrices with a single one. The coefficient of the basis matrix with its one in row $i$ and column $j$ is precisely the entry $T(i,j)$.
+
+**Lean proof (standard basis).** Mathlib packages linear independence and spanning together in the type `Basis`. For any finite index type `X`, the following term supplies both parts of the claim.
+
+```lean
+example (K X : Type) [Field K] [Fintype X] [DecidableEq X] :
+    Basis X K (X → K) := Pi.basisFun K X
+```
+
+Read `Basis X K (X → K)` as “a basis indexed by `X`, over scalars `K`, for the space `X → K`.” Take `X := IndexTuple m`. Applied to `x`, this basis gives the single-entry function at `x`. For a basis `b`, `b.repr T` gives the coordinates of `T`. Here its coordinate at `x` is just `T x`, exactly the coefficient appearing in the displayed expansion.
 
 **Claim (tensor product over the sites).** Write $I_s$ for the valid indices at site $s$, so $X=\prod_{s\in S}I_s$. Let $V_s=K^{I_s}$ be the space of functions $I_s\to K$. There is a canonical linear isomorphism
 
@@ -87,6 +108,13 @@ $$
 $$
 
 Indeed, the product equals one precisely when $y_s=x_s$ at every site. Thus $\Phi$ sends the tensor products of the local basis vectors, which form a basis of its domain, bijectively onto the standard basis of $K^X$. It is therefore an isomorphism. $\square$
+
+**Lean proof strategy (site tensor product).** The Lean goal now asks for a linear equivalence, written `≃ₗ[K]`. The type on the left is the indexed tensor product of the local spaces `Fin (m i) → K`. The type on the right is `IndexTuple m → K`. A basis-based proof has two steps:
+
+1. Give each local space its basis `Pi.basisFun K (Fin (m i))`. The tensor-product basis theorem gives a basis of the indexed tensor product: specifying one local basis index at each site is exactly a term `x : IndexTuple m`. The right-hand space has a basis with that same index type by the preceding claim. Matching equally indexed basis vectors extends uniquely to a linear equivalence.
+2. Identify the equivalence with the displayed formula. Define the multilinear map on local vectors by `fun v x => ∏ i, v i (x i)` and extend it to a linear map by the tensor-product universal property. To show that this map agrees with the basis equivalence, it suffices to compare them on each tensor-product basis vector indexed by `x`. Apply function extensionality at an output tuple `y`. When `x = y`, every factor is one. Otherwise some site has different indices, and its zero factor makes the whole product zero. These are precisely the values of the target basis function at `y`.
+
+This last argument is a formalization outline. The repository currently defines tensors by their coefficient tables; the equivalence with the abstract indexed tensor product is a separate theorem to implement.
 
 ### Binary wires
 
