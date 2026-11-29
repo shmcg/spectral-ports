@@ -277,6 +277,18 @@ $$
 Z_G=\sum_{x\in\prod_{e\in E} I_e}\prod_{v\in V}T_v(x\text{ on the slots at }v).
 $$
 
+**Example (marginalization in a graphical model).** Let $X,Y,Z$ be finite-valued random variables in a Markov chain. Write $\pi(x)$ for the initial distribution, $A(x,y)$ for the probability of moving from $x$ to $y$, and $B(y,z)$ for the probability of moving from $y$ to $z$. Their product is the joint probability of $(x,y,z)$.
+
+Build a network with three tensors: the vector $\pi$, the matrix $A$, and the matrix $B$. Pair the $x$ slot of $\pi$ with the $x$ slot of $A$, pair the $y$ slot of $A$ with the $y$ slot of $B$, and leave $z$ free. Its output is a vector with one entry for each possible $z$:
+
+$$
+C(z)=\sum_y \left(\sum_x \pi(x)A(x,y)\right)B(y,z)=\Pr(Z=z).
+$$
+
+The inner contraction computes the marginal distribution of $Y$. The outer contraction uses that distribution to compute the marginal of $Z$. In this example the entries are real probabilities and each transition matrix has row sums one, so summing the remaining vector over $z$ gives one.
+
+More generally, a factor graph may specify an unnormalized weight by multiplying local factors. If a variable occurs in several factors, an equality tensor makes all its occurrence slots agree. To retain that variable in the output, leave one extra slot on its equality tensor free. Contracting the internal slots then gives the unnormalized marginal on the retained variables. Summing over the free slots as well gives the partition function. Dividing by it gives the marginal probabilities whenever it is positive.
+
 **Example (order ideals of a finite poset).** Put a bit at each element $p$, with 1 meaning that $p$ belongs to the chosen subset. For each cover $p\lessdot q$, put a two-slot tensor with value one if $x_q\le x_p$ and zero otherwise. This enforces downward closure: choosing $q$ requires choosing $p$. Covers suffice by transitivity. To implement the network, place an equality tensor at each element, with one slot for each incident cover, and connect each slot to the corresponding cover tensor. The equality tensor requires all copies of the element's bit to agree. An isolated element contributes a scalar 2 for its two choices. Over $\mathbb Q$ the full contraction counts order ideals.
 
 **Example (edge labels on a simplicial complex).** Assign a bit $x_e$ to each edge of a finite simplicial complex. At each triangle with boundary edges $e,f,g$, put a three-slot tensor that accepts exactly when $x_e+x_f+x_g=0$ modulo two. Use an equality tensor at each edge to share its bit among the triangles containing it. An edge in no triangle contributes a scalar 2. Over $\mathbb Q$ the contraction counts the binary edge labelings satisfying every triangle equation, called 1-cocycles over $\mathbb F_2$. For a single filled triangle the count is four: any two bits determine the third. For its unfilled boundary the count is eight. These complexes have the same vertices and edges. The triangle tensor records the extra face.
