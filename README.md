@@ -159,12 +159,27 @@ In vector-space terms, contraction uses a bilinear pairing $\beta:U\times V\to K
 
 ### Tensor networks
 
-**Definition.** A tensor network over $K$ consists of finitely many tensors over $K$ and a choice of disjoint pairs of their indices. The two indices in each pair must have the same range. The unpaired indices are called *free*. To compute an output coefficient, fix the free indices, assign a common value to the two indices in each pair, and multiply the resulting tensor entries. Sum these products over all assignments to the pairs. This gives one coefficient for each tuple of free indices. If there are no free indices, the result is a scalar in $K$.
+**Definition (tensor network with free indices).** Fix a field $K$. A finite tensor network consists of the following data.
 
-**Example (matrix multiplication).** Take two matrices $A$ and $B$. Pair the column index of $A$ with the row index of $B$, leaving the row $i$ of $A$ and the column $k$ of $B$ free. At $(i,k)$ the network evaluates to
+1. A finite set $V$ of nodes, one for each tensor.
+2. At each node $v$, a finite set $P_v$ of index slots. Name each slot by its node and its local name, so different nodes have disjoint slot sets. Each slot $p$ has a dimension $d_p$ and an index set $I_p=\{0,\ldots,d_p-1\}$. The tensor at $v$ is a function
+   $$
+   T_v:\prod_{p\in P_v} I_p\longrightarrow K.
+   $$
+3. A set $E$ of disjoint pairs of slots. Each pair $e=\{p,q\}$ is an internal edge and must satisfy $d_p=d_q$. Write $I_e=I_p=I_q$. Let $F$ be the set of slots that belong to no pair. These slots are the free indices.
+
+The output is a tensor $C:\prod_{p\in F}I_p\to K$. To evaluate it, fix a free tuple $y=(y_p)_{p\in F}$. An internal assignment $x=(x_e)_{e\in E}$ chooses one value per edge. Together $x$ and $y$ determine the input at every slot: put $z_p=x_e$ if slot $p$ belongs to edge $e$, and $z_p=y_p$ if it is free. Then
 
 $$
-\sum_j A(i,j)B(j,k)=(AB)(i,k).
+C(y)=\sum_{x\in\prod_{e\in E}I_e}\ \prod_{v\in V} T_v\bigl((z_p)_{p\in P_v}\bigr).
+$$
+
+Each summand is one field element. The two slots of an internal edge receive the same value because both read the same $x_e$. If $F$ is empty, the output has one coefficient, a scalar.
+
+**Example (matrix multiplication).** Let $A$ be an $m\times n$ matrix and $B$ an $n\times r$ matrix. There are two nodes. Name their slots $(a,b)$ for $A$ (row, column) and $(c,d)$ for $B$ (row, column). Take $E=\{\{b,c\}\}$ and $F=\{a,d\}$. Fix a free tuple $(i,k)$. The single internal edge takes a value $j$ from 0 through $n-1$, giving the slot values $(i,j,j,k)$ in the order $a,b,c,d$. Substitution into the definition gives
+
+$$
+C(i,k)=\sum_{j=0}^{n-1} A(i,j)B(j,k)=(AB)(i,k).
 $$
 
 **Example (a path of wires).** In a tensor-network diagram, each node represents a tensor and each edge joining two nodes specifies a pair of indices to contract. In the graph tensor of the path $a-b-c$, the vertices instead name sites, and each edge supplies a wire tensor. Write $W(i,j)$ for the wire coefficient on bits $i,j$. Before any contraction, the path tensor has entries
