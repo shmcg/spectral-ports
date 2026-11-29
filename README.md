@@ -253,6 +253,8 @@ Fix a spectral point $F$ and let $W_{ij}$ be the binary wire from [Section 1](#b
 
 Given a vertex set $V$, a **spectral placement** consists of a finite site set $S$, a spectral point $F$ on $S$, and a function $f:V\to S$. This gives the vertex pair $u,v$ the distance $d(u,v)=d_F(f(u),f(v))$. Several vertices can occupy one site.
 
+For a tensor network with node set $V$, this gives a placement of its nodes. Evaluating their distances requires only the node assignment and the spectral point. The local tensors and paired slots specify a separate operation, network contraction. In the ports hypothesis below, $V$ is the vertex set of a graph, and its edges specify which vertex pairs enter the edge energy. The definition also gives distances for pairs with no edge between them.
+
 ### The ports hypothesis
 
 Let $G$ be a regular symmetric multigraph with vertex set $V$ of size $n$. In coordinates, $m_{uv}=m_{vu}$ is the number of directed arcs from $u$ to $v$. Regularity means that $\sum_v m_{uv}=k$ for every $u$, where $k>0$ is the degree. There are $nk$ arcs altogether.
