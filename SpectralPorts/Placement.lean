@@ -1,3 +1,4 @@
+import Mathlib.Analysis.SpecialFunctions.Log.Base
 import SpectralPorts.Tensor
 
 namespace SpectralPorts

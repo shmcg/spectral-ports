@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Field.ZMod
 import SpectralPorts.Placement
 
 namespace SpectralPorts
@@ -10,10 +11,10 @@ structure RegularGraph (n : ℕ) where
   symmetric : ∀ u v, m u v = m v u
   regular : ∀ u, ∑ v, m u v = degree
 
-def pairEnergy {n : ℕ} (d : Fin n → Fin n → ℝ) : ℝ :=
+noncomputable def pairEnergy {n : ℕ} (d : Fin n → Fin n → ℝ) : ℝ :=
   (∑ u, ∑ v, (d u v)^2) / (n : ℝ)^2
 
-def edgeEnergy {n : ℕ} (G : RegularGraph n) (d : Fin n → Fin n → ℝ) : ℝ :=
+noncomputable def edgeEnergy {n : ℕ} (G : RegularGraph n) (d : Fin n → Fin n → ℝ) : ℝ :=
   (∑ u, ∑ v, (G.m u v : ℝ) * (d u v)^2) / ((n : ℝ) * G.degree)
 
 def HasPorts (K : Type) [Field K] : Prop :=

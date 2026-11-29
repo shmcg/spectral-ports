@@ -6,20 +6,20 @@ This Lean project develops the definitions behind the ports hypothesis in OpenAI
 
 **Definition.** Let $K$ be a field. Let $S$ be a finite set whose elements are called *sites*. We label each $s \in S$ with dimension $m_s$ via a function $m: S \to \mathbb{N}$. Define the set of *valid index tuples* with respect to $S$ and $m$, denoted $X = X(S, m)$, by
 
-$
+$$
 X = \lbrace x:S\to\mathbb{N}\mid x(s) < m_s\text{ for every }s\in S\rbrace.
-$
+$$
 
-Write $x_s=x(s)$. A **tensor** with these dimensions and coefficients in $K$ is a function $T:X\to K$. 
+Write $x_s=x(s)$. In coordinates, a **tensor** of this shape is specified by its coefficient function $T:X\to K$. Intrinsically it is a vector in the tensor product of the site spaces. The isomorphism below proves that these descriptions agree. 
 
 **Example (a square matrix).** An $n\times n$ matrix over $K$ has two sites, row and column. Its dimension function assigns $n$ to each site, so its shape is $(n,n)$. Writing a valid tuple as $(i,j)$, the matrix is the function that sends $(i,j)$ to its entry in row $i$ and column $j$. The valid indices satisfy $0\le i<n$ and $0\le j<n$. For example, a $2\times 2$ matrix has indices 0 and 1 at each site. Counting from 0 through $n$ inclusive would give $n+1$ choices per site.
 
-**In Lean.** The declaration in [Tensor.lean](SpectralPorts/Tensor.lean) packages the shape and the coefficient table together:
+**In Lean.** The declaration in [Tensor.lean](SpectralPorts/Tensor.lean) packages the shape and a vector in its indexed tensor product:
 
 ```lean
-structure Tensor (K : Type) (s : ℕ) where
+structure Tensor (K : Type) [Field K] (s : ℕ) where
   dim : Fin s → ℕ
-  coeff : ((i : Fin s) → Fin (dim i)) → K
+  val : SiteTensor K dim
 ```
 
 Here `s` is the number of sites, so a site `i : Fin s` is a natural number smaller than `s`. For a tensor `T`, the number `T.dim i` is the dimension at site `i`. A valid tuple `x` assigns to each site `i` a coordinate `x i : Fin (T.dim i)`. The type records the bound at that particular site. Reading the entry at the whole tuple is written `T.coeff x`.
@@ -27,23 +27,23 @@ Here `s` is the number of sites, so a site `i : Fin s` is a natural number small
 The following Lean example defines the $n\times n$ identity matrix over the two-element field for every natural number $n$. Site 0 is the row and site 1 is the column.
 
 ```lean
-import SpectralPorts.Tensor
+import SpectralPorts
 
 open SpectralPorts
 
-def identityTensor (n : ℕ) : Tensor (ZMod 2) 2 where
-  dim := fun _ => n
-  coeff := fun x => if x 0 = x 1 then 1 else 0
+noncomputable def identityTensor (n : ℕ) : Tensor (ZMod 2) 2 :=
+  Tensor.ofCoeffs (fun _ => n) (fun x => if x 0 = x 1 then 1 else 0)
 
 example (n : ℕ) (x : Fin 2 → Fin n) :
-    (identityTensor n).coeff x = (if x 0 = x 1 then 1 else 0) := rfl
+    (identityTensor n).coeff x = (if x 0 = x 1 then 1 else 0) := by
+  simp [identityTensor]
 ```
 
-The final `2` in `Tensor (ZMod 2) 2` counts the row and column sites. The line `dim := fun _ => n` gives each site $n$ possible indices. Thus `x 0` selects the row and `x 1` selects the column. The proof `rfl` works because unfolding `identityTensor` gives exactly the displayed entry formula.
+The final `2` in `Tensor (ZMod 2) 2` counts the row and column sites. The shape `fun _ => n` gives each site $n$ possible indices. Thus `x 0` selects the row and `x 1` selects the column. The simplifier uses `Tensor.coeff_ofCoeffs`, the coordinate round-trip theorem.
 
 **Claim.** Fix the field $K$, the sites, and their dimensions, so that the set $X$ of valid tuples is fixed. The tensors of this shape form the vector space $K^X$ of all functions from $X$ to $K$, with pointwise addition and scalar multiplication.
 
-**Proof.** By definition, a tensor of this shape is exactly a function $T:X\to K$. For tensors $T,U$ and a scalar $a\in K$, define
+**Proof.** In coordinates, a tensor of this shape is represented by a function $T:X\to K$. For tensors $T,U$ and a scalar $a\in K$, define
 
 $$
 (T+U)(x)=T(x)+U(x),\qquad (aT)(x)=a\,T(x).
@@ -109,12 +109,7 @@ $$
 
 Indeed, the product equals one precisely when $y_s=x_s$ at every site. Thus $\Phi$ sends the tensor products of the local basis vectors, which form a basis of its domain, bijectively onto the standard basis of $K^X$. It is therefore an isomorphism. $\square$
 
-**Lean proof strategy (site tensor product).** The Lean goal now asks for a linear equivalence, written `≃ₗ[K]`. The type on the left is the indexed tensor product of the local spaces `Fin (m i) → K`. The type on the right is `IndexTuple m → K`. A basis-based proof has two steps:
-
-1. Give each local space its basis `Pi.basisFun K (Fin (m i))`. The tensor-product basis theorem gives a basis of the indexed tensor product: specifying one local basis index at each site is exactly a term `x : IndexTuple m`. The right-hand space has a basis with that same index type by the preceding claim. Matching equally indexed basis vectors extends uniquely to a linear equivalence.
-2. Identify the equivalence with the displayed formula. Define the multilinear map on local vectors by `fun v x => ∏ i, v i (x i)` and extend it to a linear map by the tensor-product universal property. To show that this map agrees with the basis equivalence, it suffices to compare them on each tensor-product basis vector indexed by `x`. Apply function extensionality at an output tuple `y`. When `x = y`, every factor is one. Otherwise some site has different indices, and its zero factor makes the whole product zero. These are precisely the values of the target basis function at `y`.
-
-This last argument is a formalization outline. The repository currently defines tensors by their coefficient tables; the equivalence with the abstract indexed tensor product is a separate theorem to implement.
+**Lean proof.** In [Sites.lean](SpectralPorts/Sites.lean), `SiteTensor.coordinateEquiv` gives the linear equivalence for every shape. Its forward map extends the product-of-entries formula by the universal property. Its inverse sends each single-entry basis function to the corresponding pure tensor. The inverse laws follow by checking these maps on the coordinate basis and on tuples of local basis vectors, respectively. The theorem `SiteTensor.coordinateEquiv_tprod` states the displayed formula on pure tensors.
 
 ### Binary wires
 
@@ -344,4 +339,4 @@ The graph may depend on $N$. Once chosen, it must satisfy the inequality for eve
 | Spectral point, wire distance, placement | [Placement.lean](SpectralPorts/Placement.lean) |
 | Regular multigraph, energies, ports | [Ports.lean](SpectralPorts/Ports.lean) |
 
-The project currently states the hypothesis. The definitions of `Tensor.product` and `Tensor.directSum` have `sorry` bodies. With Elan installed, build from the repository root with `lake update`, `lake exe cache get`, and `lake build`, in that order.
+The project currently states the hypothesis. With Elan installed, build from the repository root with `lake update`, `lake exe cache get`, and `lake build`, in that order.
