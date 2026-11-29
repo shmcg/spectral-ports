@@ -14,6 +14,36 @@ Write $x_s=x(s)$. A **tensor** with these dimensions and coefficients in $K$ is 
 
 **Example (a square matrix).** An $n\times n$ matrix over $K$ has two sites, row and column. Its dimension function assigns $n$ to each site, so its shape is $(n,n)$. Writing a valid tuple as $(i,j)$, the matrix is the function that sends $(i,j)$ to its entry in row $i$ and column $j$. The valid indices satisfy $0\le i<n$ and $0\le j<n$. For example, a $2\times 2$ matrix has indices 0 and 1 at each site. Counting from 0 through $n$ inclusive would give $n+1$ choices per site.
 
+**In Lean.** The declaration in [Tensor.lean](SpectralPorts/Tensor.lean) packages the shape and the coefficient table together:
+
+```lean
+structure Tensor (K : Type) (s : ℕ) where
+  dim : Fin s → ℕ
+  coeff : ((i : Fin s) → Fin (dim i)) → K
+```
+
+Here `s` is the number of sites, so a site `i : Fin s` is a natural number smaller than `s`. For a tensor `T`, the number `T.dim i` is the dimension at site `i`. A valid tuple `x` assigns to each site `i` a coordinate `x i : Fin (T.dim i)`. The type records the bound at that particular site. Reading the entry at the whole tuple is written `T.coeff x`.
+
+For a concrete example, paste the following into a Lean file in this project. The import supplies the declaration above. Site 0 denotes the row and site 1 the column.
+
+```lean
+import SpectralPorts.Tensor
+
+open SpectralPorts
+
+def identityTensor : Tensor (ZMod 2) 2 where
+  dim := fun _ => 2
+  coeff := fun x => if x 0 = x 1 then 1 else 0
+
+-- Give site 0 coordinate 0 and site 1 coordinate 1.
+def offDiagonal : Fin 2 → Fin 2 := fun i => i
+
+example : identityTensor.coeff offDiagonal = 0 := by decide
+example : identityTensor.coeff (fun _ => 1) = 1 := by decide
+```
+
+In `Tensor (ZMod 2) 2`, the first 2 specifies arithmetic modulo two, and the last 2 counts sites. The separate line `dim := fun _ => 2` gives each site two coordinates. The examples read entries $(0,1)$ and $(1,1)$ of the identity matrix.
+
 **Claim.** Fix the field $K$, the sites, and their dimensions, so that the set $X$ of valid tuples is fixed. The tensors of this shape form the vector space $K^X$ of all functions from $X$ to $K$, with pointwise addition and scalar multiplication.
 
 **Proof.** By definition, a tensor of this shape is exactly a function $T:X\to K$. For tensors $T,U$ and a scalar $a\in K$, define
