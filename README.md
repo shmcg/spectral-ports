@@ -38,29 +38,33 @@ The coefficients of $M_n$ depend only on $n$ and the field. The same tensor give
 **The square-matrix example in Lean.** The declaration in [Tensor.lean](SpectralPorts/Tensor.lean) packages the shape and a vector in its indexed tensor product:
 
 ```lean
-structure Tensor (K : Type) [Field K] (s : ℕ) where
-  dim : Fin s → ℕ
+structure Tensor (K : Type) [Field K] (S : Type*) where
+  dim : S → ℕ
   val : SiteTensor K dim
 ```
 
-Here `s` is the number of sites, so a site `i : Fin s` is a natural number smaller than `s`. For a tensor `T`, the number `T.dim i` is the dimension at site `i`. A valid tuple `x` assigns to each site `i` a coordinate `x i : Fin (T.dim i)`. The type records the bound at that particular site. Reading the entry at the whole tuple is written `T.coeff x`.
+Here `S` is the type of site labels. Given a subset `U : Set S`, its elements form the site type `↥U`. If the original shape is `m : S → ℕ`, its shape on those sites is `fun u : U => m u.val`. For a tensor `T`, the number `T.dim i` is the dimension at site `i`. A valid tuple `x` assigns to each site `i` a coordinate `x i : Fin (T.dim i)`. The type records the bound at that particular site. Reading the entry at the whole tuple is written `T.coeff x`.
 
-The following Lean example defines the $n\times n$ identity matrix over the two-element field for every natural number $n$. Site 0 is the row and site 1 is the column.
+The following Lean example defines the $n\times n$ identity matrix over the two-element field for every natural number $n$. The two site labels are row and column.
 
 ```lean
 import SpectralPorts
 
 open SpectralPorts
 
-noncomputable def identityTensor (n : ℕ) : Tensor (ZMod 2) 2 :=
-  Tensor.ofCoeffs (fun _ => n) (fun x => if x 0 = x 1 then 1 else 0)
+inductive MatrixSite where
+  | row | column
+  deriving DecidableEq, Fintype
 
-example (n : ℕ) (x : Fin 2 → Fin n) :
-    (identityTensor n).coeff x = (if x 0 = x 1 then 1 else 0) := by
+noncomputable def identityTensor (n : ℕ) : Tensor (ZMod 2) MatrixSite :=
+  Tensor.ofCoeffs (fun _ => n) (fun x => if x .row = x .column then 1 else 0)
+
+example (n : ℕ) (x : MatrixSite → Fin n) :
+    (identityTensor n).coeff x = (if x .row = x .column then 1 else 0) := by
   simp [identityTensor]
 ```
 
-The final `2` in `Tensor (ZMod 2) 2` counts the row and column sites. The shape `fun _ => n` gives each site $n$ possible indices. Thus `x 0` selects the row and `x 1` selects the column. The simplifier uses `Tensor.coeff_ofCoeffs`, the coordinate round-trip theorem.
+The shape `fun _ => n` gives each site $n$ possible indices. Thus `x .row` selects the row and `x .column` selects the column. The simplifier uses `Tensor.coeff_ofCoeffs`, the coordinate round-trip theorem.
 
 **Claim.** Fix the field $K$, the sites, and their dimensions, so that the set $X$ of valid tuples is fixed. The tensors of this shape form the vector space $K^X$ of all functions from $X$ to $K$, with pointwise addition and scalar multiplication.
 
@@ -83,14 +87,14 @@ The same pointwise check gives associativity and commutativity of addition, the 
 **Lean proof (fixed shape).** Fix `m` once and give the valid tuples a name. The following snippets use `import Mathlib`.
 
 ```lean
-abbrev IndexTuple {s : ℕ} (m : Fin s → ℕ) :=
-  (i : Fin s) → Fin (m i)
+abbrev IndexTuple {S : Type*} (m : S → ℕ) :=
+  (i : S) → Fin (m i)
 
-example (K : Type) [Field K] {s : ℕ} (m : Fin s → ℕ) :
+example (K : Type) [Field K] {S : Type*} (m : S → ℕ) :
     Module K (IndexTuple m → K) := inferInstance
 ```
 
-Lean calls a vector space over a field a `Module`. The argument to `inferInstance` is implicit: Lean reads the goal and finds the existing pointwise module structure on functions. This applies to the type of coefficient tables for this particular `m`. The bundled type `Tensor K s` also allows other shapes. To prove a particular equality of tables pointwise, use `funext x` to reduce the goal to equality of their entries at `x`.
+Lean calls a vector space over a field a `Module`. The argument to `inferInstance` is implicit: Lean reads the goal and finds the existing pointwise module structure on functions. This applies to the type of coefficient tables for this particular `m`. The bundled type `Tensor K S` also allows other shapes. To prove a particular equality of tables pointwise, use `funext x` to reduce the goal to equality of their entries at `x`.
 
 **Claim (standard basis).** For each $x\in X$, define $E_x:X\to K$ by setting $E_x(y)=1$ if $y=x$ and $E_x(y)=0$ otherwise. The functions $E_x$ form a basis of $K^X$. Every tensor $T$ has the unique expansion
 
