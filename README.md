@@ -29,54 +29,22 @@ Each entry of the table is the coefficient of its corresponding basis vector. In
 
 **Example (the matrix multiplication tensor).** The three factors correspond to the two inputs and the output. Each factor has $n^2$ indices, one for each pair of row and column indices. The entry $M_n((i,j),(k,\ell),(p,q))$ is $1$ if $i=p$, $j=k$, and $\ell=q$, and $0$ otherwise. Thus the entries with output index $(p,q)$ select the products $A_{pj}B_{jq}$ that are summed to compute $(AB)_{pq}$.
 
-### Binary wires
-
-A **binary wire** is the order-two tensor with shape $(2,2)$ whose entry at $(i,j)$ is $1$ when $i=j$ and $0$ otherwise. In matrix form and in the tensor product basis, it is
-
-$$
-W=\begin{pmatrix}1&0\\0&1\end{pmatrix}
-=e^{(1)}_0\otimes e^{(2)}_0+e^{(1)}_1\otimes e^{(2)}_1.
-$$
-
-### Wires on sites
-
-We can name the factors by a finite set $S$ of **sites**. Give each site $s$ a dimension $m_s$ and write $X=\prod_{s\in S}[m_s]$ for the set of index tuples. Then a tensor of this shape is a function $T:X\to K$, or equivalently a vector in $\bigotimes_{s\in S}K^{m_s}$. Write $x_s$ for the index at site $s$ and $E_x$ for the basis vector indexed by $x\in X$.
-
-To place a binary wire between distinct sites $u,v\in S$, put its two factors at $u$ and $v$ and give every other site dimension one. The resulting tensor $W_{uv}$ has entry $W(x_u,x_v)$ at $x\in X$. The sole index at each other site is $0$.
-
 In Lean, [Tensor.lean](SpectralPorts/Tensor.lean) bundles the dimensions and the tensor product vector. Use `Tensor.ofCoeffs` to construct a tensor from its entries and `T.coeff x` to read an entry. The linear equivalence between the tensor product and the tables is `SiteTensor.coordinateEquiv` in [Sites.lean](SpectralPorts/Sites.lean).
-
-**Contraction at site $b$.** We first give the three-site case of the [general contraction operation](#tensor-operations). Let the sites be $a,b,c$, in that order. Let $A$ have shape $(2,2,1)$ and $B$ have shape $(1,2,2)$. Write $A(i,j)$ for $A(i,j,0)$ and $B(k,\ell)$ for $B(0,k,\ell)$. Define $A\star_b B$ to be the tensor of shape $(2,1,2)$ with entries
-
-$$
-(A\star_b B)(i,0,\ell)
-:=\sum_{t\in\{0,1\}} A(i,t)\,B(t,\ell).
-$$
-
-The outer indices $i$ and $\ell$ are fixed. The sum runs over the two ways to give the middle indices $j$ and $k$ a common value $t$. After summing, site $b$ has dimension one, so its only index is zero.
-
-**Example (joining two wires).** Take $A=W_{ab}$ and $B=W_{bc}$. The product $W_{ab}(i,t)W_{bc}(t,\ell)$ is one precisely when $i=t=\ell$. If $i=\ell$, exactly one value of $t$ contributes one. If $i\ne\ell$, both terms are zero. These are exactly the coefficients of the wire from $a$ to $c$, so
-
-$$
-W_{ab}\star_b W_{bc}=W_{ac}.
-$$
-
-**Lean theorem.** `Tensor.wire_restricts_product` expresses this calculation as $W_{ac}\preceq W_{ab}\otimes W_{bc}$. The right side is the resource: two wires. The left side is what the local maps produce. The helper lemma `Tensor.sum_wire` says that when a sum is weighted by a wire, only the two assignments indexed by its shared bit contribute. Applying it once per wire leaves two bits at $b$. Testing equality there leaves precisely the single sum over $t$ above. [Wire.lean](SpectralPorts/Wire.lean)
 
 ### Worked examples over the two-element field
 
-**One site of dimension three.** Let the site be $a$. A valid tuple is determined by the single integer $x(a)$, which can be 0, 1, or 2. Write $T(j)$ for the value of $T$ on the tuple with $x(a)=j$. Choosing $T(0)=1$, $T(1)=0$, and $T(2)=1$ gives the vector $(1,0,1)=E_0+E_2$. If $U=(0,1,1)$ on the same site, then $T+U=(1,1,0)$. The last coordinate vanishes because $1+1=0$ in $\mathbb{F}_2$.
+**A vector of length three.** Choosing $T(0)=1$, $T(1)=0$, and $T(2)=1$ gives the vector $(1,0,1)=E_0+E_2$. If $U=(0,1,1)$ on the same site, then $T+U=(1,1,0)$. The last coordinate vanishes because $1+1=0$ in $\mathbb{F}_2$.
 
-**Two sites of different dimensions.** Let site $a$ have dimension two and site $b$ have dimension three. Write $(i,j)$ for the function $x$ with $x(a)=i$ and $x(b)=j$. Define $A$ to have value one on $(0,1)$ and $(1,2)$ and zero on the other four tuples. Using $i$ for the row and $j$ for the column gives
+**A two-by-three matrix.** Define $A$ to have value one on $(0,1)$ and $(1,2)$ and zero on the other four tuples. Using $i$ for the row and $j$ for the column gives
 
 ```math
 A=\begin{pmatrix}0&1&0\\0&0&1\end{pmatrix}
   =E_{(0,1)}+E_{(1,2)}.
 ```
 
-For example, $A(1,2)=1$. The reversed pair $(2,1)$ is outside the domain because site $a$ only allows indices 0 and 1. The matrix has six entries, so its ambient vector space has dimension six. Over $\mathbb{F}_2$ there are $2^6$ possible tensors of this shape, one for each assignment of six bits.
+For example, $A(1,2)=1$. The reversed pair $(2,1)$ is outside the domain because the row index only takes the values 0 and 1. The matrix has six entries, so its ambient vector space has dimension six. Over $\mathbb{F}_2$ there are $2^6$ possible tensors of this shape, one for each assignment of six bits.
 
-**Three sites encoding a parity equation.** Let $a,b,c$ each have dimension two. Write their indices in that order as $(i,j,k)$. Define $P(i,j,k)=1$ when $i+j=k$ in $\mathbb{F}_2$, and set it to zero otherwise. To display all eight coefficients, fix $k$ and tabulate the remaining two indices as a matrix, with $i$ indexing rows and $j$ indexing columns.
+**A parity equation.** Use shape $(2,2,2)$ with indices $(i,j,k)$. Define $P(i,j,k)=1$ when $i+j=k$ in $\mathbb{F}_2$, and set it to zero otherwise. To display all eight coefficients, fix $k$ and tabulate the remaining two indices as a matrix, with $i$ indexing rows and $j$ indexing columns.
 
 ```math
 k=0:\quad \begin{pmatrix}1&0\\0&1\end{pmatrix}
@@ -90,13 +58,13 @@ $$
 P=E_{(0,0,0)}+E_{(1,1,0)}+E_{(0,1,1)}+E_{(1,0,1)}.
 $$
 
-Here $E_{(1,1,0)}$ corresponds to the product of the local basis vectors $e^{(a)}_1\otimes e^{(b)}_1\otimes e^{(c)}_0$. This product supplies one of the four terms in $P$.
+Here $E_{(1,1,0)}$ corresponds to the product of the local basis vectors $e^{(1)}_1\otimes e^{(2)}_1\otimes e^{(3)}_0$. This product supplies one of the four terms in $P$.
 
-### Tensor operations
+## 2. Tensor operations
 
-In each definition the tensors have the same set of sites. Their local dimensions may differ.
+For restriction, grouped tensor product, and direct sum, fix a common set $S$ of factor labels for both tensors. Write $x_s$ for the index at factor $s$. The dimensions at a given label may differ.
 
-**Restriction.** Write $A\preceq B$ if we can obtain $A$ from $B$ by applying one linear map at each site. For a two-site tensor this means $A=M B N^{\mathsf{T}}$ for some matrices $M,N$. In general, if $M_s$ is the matrix at site $s$, the condition is
+**Restriction.** Write $A\preceq B$ if we can obtain $A$ from $B$ by applying one linear map at each factor. For a two-factor tensor this means $A=M B N^{\mathsf{T}}$ for some matrices $M,N$. In general, if $M_s$ is the matrix at factor $s$, the condition is
 
 $$
 A(x)=\sum_y B(y)\prod_{s\in S} M_s(x_s,y_s).
@@ -104,13 +72,13 @@ $$
 
 The sum runs over the index tuples of $B$. Each $M_s$ has one row for each new index at $s$ and one column for each old index. All arithmetic here takes place in $K$.
 
-Restriction is reflexive: the identity matrix at each site witnesses $A\preceq A$. It is also transitive. If $N_s$ takes $C$ to $B$ locally and $M_s$ takes $B$ to $A$, their composite $M_sN_s$ at each site witnesses $A\preceq C$. These are `Tensor.Restricts.refl` and `Tensor.Restricts.trans`.
+Restriction is reflexive: the identity matrix at each factor witnesses $A\preceq A$. It is also transitive. If $N_s$ takes $C$ to $B$ locally and $M_s$ takes $B$ to $A$, their compofactor $M_sN_s$ at each factor witnesses $A\preceq C$. These are `Tensor.Restricts.refl` and `Tensor.Restricts.trans`.
 
-**Grouped tensor product.** In $A\otimes B$, each site receives a pair of indices $(x_s,y_s)$, one from each tensor. The coefficient at this tuple of pairs is $A(x)B(y)$. If the old dimensions at a site are $a$ and $b$, the new dimension is $ab$. For matrices this operation is the Kronecker product.
+**Grouped tensor product.** In $A\otimes B$, each factor receives a pair of indices $(x_s,y_s)$, one from each tensor. The coefficient at this tuple of pairs is $A(x)B(y)$. If the old dimensions at a factor are $a$ and $b$, the new dimension is $ab$. For matrices this operation is the Kronecker product.
 
-In Lean, `Tensor.pairIndex A B (x,y)` pairs the indices at every site. The theorem `Tensor.coeff_product` says that looking up this entry gives exactly `A.coeff x * B.coeff y`.
+In Lean, `Tensor.pairIndex A B (x,y)` pairs the indices at every factor. The theorem `Tensor.coeff_product` says that looking up this entry gives exactly `A.coeff x * B.coeff y`.
 
-**Claim (restriction under products).** If $A\preceq A'$ and $B\preceq B'$, then $A\otimes B\preceq A'\otimes B'$. To see the local map, let $M_s$ and $N_s$ witness the two restrictions. At site $s$, the new map has entry
+**Claim (restriction under products).** If $A\preceq A'$ and $B\preceq B'$, then $A\otimes B\preceq A'\otimes B'$. To see the local map, let $M_s$ and $N_s$ witness the two restrictions. At factor $s$, the new map has entry
 
 $$
 P_s((i,j),(u,v))=M_s(i,u)N_s(j,v).
@@ -118,9 +86,9 @@ $$
 
 Summing over the old index pairs amounts to summing independently over a tuple for $A'$ and a tuple for $B'$. The restriction formula therefore factors into the product of the two original formulas, giving $A(x)B(y)$ as required. [Lean proof of `Tensor.Restricts.product`](SpectralPorts/Operations.lean)
 
-**Direct sum.** In $A\oplus B$, each site receives $a+b$ possible indices, divided into an $A$ block and a $B$ block. If every site chooses its $A$ block, use the corresponding coefficient of $A$. If every site chooses its $B$ block, use the coefficient of $B$. A mixed choice gives zero. For matrices this is the block diagonal matrix with blocks $A$ and $B$.
+**Direct sum.** In $A\oplus B$, each factor receives $a+b$ possible indices, divided into an $A$ block and a $B$ block. If every factor chooses its $A$ block, use the corresponding coefficient of $A$. If every factor chooses its $B$ block, use the coefficient of $B$. A mixed choice gives zero. For matrices this is the block diagonal matrix with blocks $A$ and $B$.
 
-For a nonempty site set, `Tensor.coeff_directSum_left` and `Tensor.coeff_directSum_right` recover the two original coefficient tables. The theorem `Tensor.coeff_directSum_mixed` gives zero as soon as one site chooses the left block and another chooses the right. With no sites there is one empty tuple, and both blocks contribute to that entry. Thus the direct sum of scalars $a,b$ has coefficient $a+b$ (`Tensor.coeff_directSum_empty`).
+For a nonempty factor set, `Tensor.coeff_directSum_left` and `Tensor.coeff_directSum_right` recover the two original coefficient tables. The theorem `Tensor.coeff_directSum_mixed` gives zero as soon as one factor chooses the left block and another chooses the right. With no factors there is one empty tuple, and both blocks contribute to that entry. Thus the direct sum of scalars $a,b$ has coefficient $a+b$ (`Tensor.coeff_directSum_empty`).
 
 **Contraction.** Choose one index of each tensor to pair. Let both indices range over $I=\{0,\ldots,d-1\}$. Let $P$ be the set of valid tuples for all remaining indices of the first tensor, and $Q$ the corresponding set for the second. Write the coefficient functions as $A:P\times I\to K$ and $B:I\times Q\to K$. Their contraction along the chosen indices is the tensor $C:P\times Q\to K$ defined by
 
@@ -128,11 +96,11 @@ $$
 C(p,q)=\sum_{t\in I}A(p,t)B(t,q).
 $$
 
-The outer tuples $p$ and $q$ stay fixed during the sum. For two matrices this formula is matrix multiplication. In the [two-wire example](#wires-on-sites), $d=2$ and the two chosen indices belong to the middle site. Keeping that site with dimension one gives the equivalent notation $C(i,0,\ell)$.
+The outer tuples $p$ and $q$ stay fixed during the sum. For two matrices this formula is matrix multiplication.
 
 In vector-space terms, contraction uses a bilinear pairing $\beta:U\times V\to K$ on the two chosen factors. It sends $(p'\otimes u)\otimes(v\otimes q')$ to $\beta(u,v)(p'\otimes q')$ and extends linearly. The displayed sum uses the pairing that is one on matching basis indices and zero on distinct indices. When $V=U^*$, evaluation gives a pairing without choosing a basis: $\beta(u,\lambda)=\lambda(u)$.
 
-### Tensor networks
+## 3. Tensor networks
 
 **Definition (tensor network with free indices).** Fix a field $K$. A finite tensor network consists of the following data.
 
@@ -156,20 +124,6 @@ Each summand is one field element. The two slots of an internal edge receive the
 $$
 C(i,k)=\sum_{j=0}^{n-1} A(i,j)B(j,k)=(AB)(i,k).
 $$
-
-**Example (a path of wires).** In a tensor-network diagram, each node represents a tensor and each edge joining two nodes specifies a pair of indices to contract. In the graph tensor of the path $a-b-c$, the vertices instead name sites, and each edge supplies a wire tensor. Write $W(i,j)$ for the wire coefficient on bits $i,j$. Before any contraction, the path tensor has entries
-
-$$
-T\bigl(i,(j,k),\ell\bigr)=W(i,j)W(k,\ell).
-$$
-
-The pair $(j,k)$ is one local index at $b$ with four possible values. For instance, $T(0,(0,1),1)=1$: each wire has equal bits at its own endpoints. Grouping the bits at $b$ leaves this entry available. Pairing them for contraction makes a further choice. It yields
-
-$$
-C(i,\ell)=\sum_{t=0}^1 T\bigl(i,(t,t),\ell\bigr)=W(i,\ell).
-$$
-
-Only the middle pairs $(0,0)$ and $(1,1)$ enter this sum. Thus the same path gives a three-site tensor when we group its wire indices and a single wire between its endpoints when we contract the middle pair.
 
 **Example (any finite graph).** Given a finite graph $G=(V,E)$, put a tensor at each vertex and give it one slot per incident edge end. For each edge $e$, pair its two slots and give them an index set $I_e$. Parallel edges have separate slots, and a loop uses two slots at the same vertex. The graph specifies the pairing. Choosing the index sets and the local tensors specifies the computation. With no free slots the value is
 
@@ -217,21 +171,23 @@ $$
 
 bit operations and $(s+L)^{O(1)}$ bits of space. The constants depend only on the fixed bounds above. “Boolean” specifies the two choices per edge. The parameter $p$ controls how much counting information the output retains.
 
-**Applying the theorem to a formula.** Let a $k$-CNF have $n$ declared variables and $m$ clauses, with $k$ fixed. Give each clause its satisfaction table and require all occurrences of each variable to agree. To bound vertex degrees, implement each high-degree equality constraint by a tree of three-slot equality tensors. A common bit on the leaves extends uniquely to the tree. Subdivide each edge with a two-slot equality tensor to make the resulting graph bipartite. These steps preserve the count and give $O_k(n+m)$ wires with maximum degree at most $\max(k,3)$.
+**Applying the theorem to a formula.** Let a $k$-CNF have $n$ declared variables and $m$ clauses, with $k$ fixed. Give each clause its satisfaction table and require all occurrences of each variable to agree. To bound vertex degrees, implement each high-degree equality constraint by a tree of three-slot equality tensors. A common bit on the leaves extends uniquely to the tree. Subdivide each edge with a two-slot equality tensor to make the resulting graph bipartite. These steps preserve the count and give $O_k(n+m)$ edges with maximum degree at most $\max(k,3)$.
 
-Take $s=n+m$, $p=n+1$, and $\ell=1$. Each satisfying assignment to the occurring variables contributes one. Multiply by $2^u$ for the $u$ unused variables. Since the total count is at most $2^n$, its residue modulo $2^{n+1}$ determines it exactly. At bounded clause density $m\le Dn$, the resulting time is $(n+m)^{O_{k,D}(1)}2^{O_{k,D}(n/\sqrt{\log n})}$. For arbitrary density, the paper uses a separate reduction to networks with $O_k(n\log\log n)$ wires and obtains time $(n+m)^{O_k(1)}2^{O_k(n\log\log n/\sqrt{\log n})}$. Both bounds use polynomial space. [Contraction theorem and SAT encodings in the paper](https://github.com/openai/math/blob/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex)
+Take $s=n+m$, $p=n+1$, and $\ell=1$. Each satisfying assignment to the occurring variables contributes one. Multiply by $2^u$ for the $u$ unused variables. Since the total count is at most $2^n$, its residue modulo $2^{n+1}$ determines it exactly. At bounded clause density $m\le Dn$, the resulting time is $(n+m)^{O_{k,D}(1)}2^{O_{k,D}(n/\sqrt{\log n})}$. For arbitrary density, the paper uses a separate reduction to networks with $O_k(n\log\log n)$ edges and obtains time $(n+m)^{O_k(1)}2^{O_k(n\log\log n/\sqrt{\log n})}$. Both bounds use polynomial space. [Contraction theorem and SAT encodings in the paper](https://github.com/openai/math/blob/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/build/quantitative-reduction.tex)
 
-## 2. Spectral points and placements
+## 4. Spectral prices, placements, and wires
 
-### Spectral points, wire distances, and placements
+### Sites and spectral points
 
-**Definition (spectral point).** Fix a field $K$ and a finite set of sites $S$. For each shape $m:S\to\mathbb N$, let $X_m$ be its set of valid index tuples as in Section 1. Write $\mathcal T_S(K)$ for the set of all pairs $(m,T)$ where $m$ is such a shape and $T:X_m\to K$ is a coefficient function. In symbols, this is the disjoint union
+We can name the factors by a finite set $S$ of **sites**. Give each site $s$ a dimension $m_s$ and write $X=\prod_{s\in S}[m_s]$ for the set of index tuples. Then a tensor of this shape is a function $T:X\to K$, or equivalently a vector in $\bigotimes_{s\in S}K^{m_s}$. Write $x_s$ for the index at site $s$ and $E_x$ for the basis vector indexed by $x\in X$.
+
+**Definition (spectral point).** Fix a field $K$ and a finite set of sites $S$. For each shape $m:S\to\mathbb N$, let $X_m$ be its set of valid index tuples as defined above. Write $\mathcal T_S(K)$ for the set of all pairs $(m,T)$ where $m$ is such a shape and $T:X_m\to K$ is a coefficient function. In symbols, this is the disjoint union
 
 $$
 \mathcal T_S(K)=\bigsqcup_{m:S\to\mathbb N} K^{X_m}.
 $$
 
-A spectral point is a function $F:\mathcal T_S(K)\to\mathbb R_{\ge 0}$ satisfying the four axioms below. We abbreviate $F(m,T)$ to $F(T)$ when the shape is understood. Equivalently, $F$ gives one function on each fixed-shape space. The axioms relate those functions across shapes. For instance, knowing $F(A)$ and $F(B)$ determines $F(A\oplus B)$, whose dimension at each site is the sum of the corresponding dimensions of $A$ and $B$.
+A spectral point is a function $F:\mathcal T_S(K)\to\mathbb R_{\ge 0}$ that assigns a price to each tensor and satisfies the four axioms below. We abbreviate $F(m,T)$ to $F(T)$ when the shape is understood. Equivalently, $F$ gives one function on each fixed-shape space. The axioms relate those functions across shapes. For instance, knowing $F(A)$ and $F(B)$ determines $F(A\oplus B)$, whose dimension at each site is the sum of the corresponding dimensions of $A$ and $B$.
 
 1. **Normalization.** Give every site dimension one, so the array has just one entry. For the arrays $\mathbf{0}$ and $\mathbf{1}$ with entry zero and one, respectively, $F(\mathbf{0})=0$ and $F(\mathbf{1})=1$.
 2. **Monotonicity.** If $A\preceq B$, then $F(A)\le F(B)$.
@@ -240,7 +196,53 @@ A spectral point is a function $F:\mathcal T_S(K)\to\mathbb R_{\ge 0}$ satisfyin
 
 **Example.** With two sites, matrix rank over $K$ is a spectral point. Multiplying a matrix on the left and right cannot increase its rank. Ranks multiply under the Kronecker product and add under block diagonal sum. The same rank function accepts rectangular matrices of every shape over the fixed field. For instance, the two-by-two identity has value $2$.
 
-**Definition (wire distance).** Fix a spectral point $F$ and let $W_{ij}$ be the binary wire from [Section 1](#wires-on-sites). Its **wire distance** in unit scale is $d_F(i,j)=\log_2 F(W_{ij})$, with $d_F(i,i)=0$ by definition. The logarithm is defined because projecting both ends onto their zero-index coordinates restricts the wire to $\mathbf{1}$. Monotonicity gives $F(W_{ij})\ge 1$. For the two-site rank example, the distance between the sites is $\log_2 2=1$.
+### Binary wires
+
+A **binary wire** is the order-two tensor with shape $(2,2)$ whose entry at $(i,j)$ is $1$ when $i=j$ and $0$ otherwise. In matrix form and in the tensor product basis, it is
+
+$$
+W=\begin{pmatrix}1&0\\0&1\end{pmatrix}
+=e^{(1)}_0\otimes e^{(2)}_0+e^{(1)}_1\otimes e^{(2)}_1.
+$$
+
+### Wires on sites
+
+We can name the factors by a finite set $S$ of **sites**. Give each site $s$ a dimension $m_s$ and write $X=\prod_{s\in S}[m_s]$ for the set of index tuples. Then a tensor of this shape is a function $T:X\to K$, or equivalently a vector in $\bigotimes_{s\in S}K^{m_s}$. Write $x_s$ for the index at site $s$ and $E_x$ for the basis vector indexed by $x\in X$.
+
+To place a binary wire between distinct sites $u,v\in S$, put its two factors at $u$ and $v$ and give every other site dimension one. The resulting tensor $W_{uv}$ has entry $W(x_u,x_v)$ at $x\in X$. The sole index at each other site is $0$.
+
+**Example (a path of wires).** In a tensor-network diagram, each node represents a tensor and each edge joining two nodes specifies a pair of indices to contract. In the graph tensor of the path $a-b-c$, the vertices instead name sites, and each edge supplies a wire tensor. Write $W(i,j)$ for the wire coefficient on bits $i,j$. Before any contraction, the path tensor has entries
+
+$$
+T\bigl(i,(j,k),\ell\bigr)=W(i,j)W(k,\ell).
+$$
+
+The pair $(j,k)$ is one local index at $b$ with four possible values. For instance, $T(0,(0,1),1)=1$: each wire has equal bits at its own endpoints. Grouping the bits at $b$ leaves this entry available. Pairing them for contraction makes a further choice. It yields
+
+$$
+C(i,\ell)=\sum_{t=0}^1 T\bigl(i,(t,t),\ell\bigr)=W(i,\ell).
+$$
+
+Only the middle pairs $(0,0)$ and $(1,1)$ enter this sum. Thus the same path gives a three-site tensor when we group its wire indices and a single wire between its endpoints when we contract the middle pair.
+
+**Contraction at site $b$.** We first give the three-site case of the [general contraction operation](#tensor-operations). Let the sites be $a,b,c$, in that order. Let $A$ have shape $(2,2,1)$ and $B$ have shape $(1,2,2)$. Write $A(i,j)$ for $A(i,j,0)$ and $B(k,\ell)$ for $B(0,k,\ell)$. Define $A\star_b B$ to be the tensor of shape $(2,1,2)$ with entries
+
+$$
+(A\star_b B)(i,0,\ell)
+:=\sum_{t\in\{0,1\}} A(i,t)\,B(t,\ell).
+$$
+
+The outer indices $i$ and $\ell$ are fixed. The sum runs over the two ways to give the middle indices $j$ and $k$ a common value $t$. After summing, site $b$ has dimension one, so its only index is zero.
+
+**Example (joining two wires).** Take $A=W_{ab}$ and $B=W_{bc}$. The product $W_{ab}(i,t)W_{bc}(t,\ell)$ is one precisely when $i=t=\ell$. If $i=\ell$, exactly one value of $t$ contributes one. If $i\ne\ell$, both terms are zero. These are exactly the coefficients of the wire from $a$ to $c$, so
+
+$$
+W_{ab}\star_b W_{bc}=W_{ac}.
+$$
+
+**Lean theorem.** `Tensor.wire_restricts_product` expresses this calculation as $W_{ac}\preceq W_{ab}\otimes W_{bc}$. The right side is the resource: two wires. The left side is what the local maps produce. The helper lemma `Tensor.sum_wire` says that when a sum is weighted by a wire, only the two assignments indexed by its shared bit contribute. Applying it once per wire leaves two bits at $b$. Testing equality there leaves precisely the single sum over $t$ above. [Wire.lean](SpectralPorts/Wire.lean)
+
+**Definition (wire distance).** Fix a spectral point $F$ and let $W_{ij}$ be the [binary wire](#binary-wires) between sites $i$ and $j$. Its **wire distance** in unit scale is $d_F(i,j)=\log_2 F(W_{ij})$, with $d_F(i,i)=0$ by definition. The logarithm is defined because projecting both ends onto their zero-index coordinates restricts the wire to $\mathbf{1}$. Monotonicity gives $F(W_{ij})\ge 1$. For the two-site rank example, the distance between the sites is $\log_2 2=1$.
 
 **Definition (spectral placement).** A placement of a vertex set $V$ is a triple $(S,F,f)$ consisting of a finite site set $S$, a spectral point $F$ on $S$, and a function $f:V\to S$. This gives the vertex pair $u,v$ the distance $d(u,v)=d_F(f(u),f(v))$. Several vertices can occupy one site.
 
