@@ -289,11 +289,34 @@ $$
 
 The left expectation samples a uniformly random directed edge, counting multiplicity. The right expectation samples two vertices independently and uniformly.
 
+#### Which expansion tests does this include?
+
+| Geometry of the placement | Expansion test |
+| --- | --- |
+| Two sites at distance $1$ | **Cut expansion.** The probability that an edge crosses a cut is at least $\gamma$ times the probability that two independent uniform vertices are separated by it. Flattening rank gives this test over any field. |
+| The real line | **Spectral expansion.** Requiring the inequality for all real-valued functions on the vertices gives the normalized Laplacian spectral-gap inequality, with constant $\gamma$ in the expectation convention above. Over $\mathbb R$ and $\mathbb C$, normalized line metrics give these tests directly. |
+| Hilbert space | **Hilbert-space expansion.** Summing the real-line inequalities over coordinates gives the same spectral-gap bound for Hilbert-valued placements. |
+| Weighted trees | **Tree-valued expansion.** Each tree edge defines a cut of the sites. These cuts are pairwise noncrossing, so over $\mathbb R$ and $\mathbb C$ the same construction as for the real line gives tree distance up to scale. The inequality uses the square of the full tree distance. [Vrana and Zuiddam, Corollary 6.15](https://arxiv.org/abs/2611.34664) |
+
+A common scaling of distances cancels from the inequality. In the tree test, squaring the sum of the edge weights introduces cross terms for pairs of vertices separated by two cuts. Summing the individual cut inequalities only accounts for the squares of the individual cut distances.
+
 ### The ports hypothesis
 
 The field $K$ **has ports** if there exist a degree bound $D$ and a constant $\gamma>0$ such that, for every $N$, there is a Strassen expander over $K$ on at least $\max(2,N)$ vertices with positive degree at most $D$ and expansion $\gamma$.
 
 In Lean, `F2HasPorts` specializes `HasPorts` to $K=\mathbb F_2$. The definition uses `IsStrassenExpander` with the same expansion constant $\gamma$ as above.
+
+#### What would rule out Strassen expanders?
+
+To refute ports over $K$, for every degree bound $D$ and every $\varepsilon>0$ one must show that every sufficiently large regular graph of positive degree at most $D$ admits a Strassen metric over $K$ with positive mean squared pair distance and
+
+$$
+\frac{\mathbb E_{(u,v)\sim E}[d(u,v)^2]}
+     {\mathbb E_{u,v\sim V}[d(u,v)^2]}
+<\varepsilon.
+$$
+
+On a family with a uniform spectral gap, cuts, real-line distances, and Hilbert distances all give ratios bounded away from zero. Any obstruction on such a family must come from Strassen metrics whose squared distances cannot be controlled by the ordinary spectral-gap inequality with a uniform constant.
 
 ### Reading the code
 
