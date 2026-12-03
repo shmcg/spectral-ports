@@ -1,2 +1,2 @@
+import SpectralPorts.Network
 import SpectralPorts.Ports
-import SpectralPorts.Wire

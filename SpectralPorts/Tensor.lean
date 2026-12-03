@@ -2,24 +2,33 @@ import SpectralPorts.Sites
 
 namespace SpectralPorts
 
-/-- A shape together with a vector in the indexed tensor product of its site spaces. -/
+/-- A shape and its table of coefficients, indexed by factor labels. -/
 structure Tensor (K : Type) [Field K] (S : Type*) where
   dim : S → ℕ
-  val : SiteTensor K dim
+  coeff : IndexTuple dim → K
+
+/-- An order-`r` tensor has factors numbered from zero to `r - 1`. -/
+abbrev OrderTensor (K : Type) [Field K] (r : ℕ) := Tensor K (Fin r)
 
 namespace Tensor
 
-variable {K : Type} [Field K] {S : Type*} [Fintype S]
+variable {K : Type} [Field K] {S : Type*}
 
-noncomputable def coeff (A : Tensor K S) : IndexTuple A.dim → K :=
-  SiteTensor.coordinateEquiv K A.dim A.val
-
-noncomputable def ofCoeffs (m : S → ℕ) (f : IndexTuple m → K) : Tensor K S :=
-  ⟨m, (SiteTensor.coordinateEquiv K m).symm f⟩
+def ofCoeffs (m : S → ℕ) (f : IndexTuple m → K) : Tensor K S :=
+  ⟨m, f⟩
 
 @[simp] theorem coeff_ofCoeffs (m : S → ℕ) (f : IndexTuple m → K) :
-    (ofCoeffs m f).coeff = f :=
-  (SiteTensor.coordinateEquiv K m).apply_symm_apply f
+    (ofCoeffs m f).coeff = f := rfl
+
+variable [Fintype S]
+
+/-- The vector represented by the coefficient table in the tensor product basis. -/
+noncomputable def val (A : Tensor K S) : SiteTensor K A.dim :=
+  (SiteTensor.coordinateEquiv K A.dim).symm A.coeff
+
+@[simp] theorem coordinates_val (A : Tensor K S) :
+    SiteTensor.coordinateEquiv K A.dim A.val = A.coeff :=
+  (SiteTensor.coordinateEquiv K A.dim).apply_symm_apply A.coeff
 
 /-- The target A is obtained from the source B by one matrix per site. -/
 def Restricts (A B : Tensor K S) : Prop := by
@@ -47,12 +56,6 @@ noncomputable def directSum (A B : Tensor K S) : Tensor K S := by
         omega⟩) else 0)
 
 noncomputable def scalar (a : K) : Tensor K S := ofCoeffs (fun _ => 1) (fun _ => a)
-
-/-- Endpoints have dimension two. Every unused leg has dimension one. -/
-noncomputable def wire (u v : S) : Tensor K S := by
-  classical
-  exact ofCoeffs (fun i => if i = u ∨ i = v then 2 else 1) fun x =>
-    if (x u).val = (x v).val then 1 else 0
 
 end Tensor
 end SpectralPorts

@@ -2,7 +2,7 @@ import SpectralPorts.Tensor
 
 namespace SpectralPorts.Tensor
 
-variable {K : Type} [Field K] {S : Type*} [Fintype S]
+variable {K : Type} [Field K] {S : Type*}
 
 /-- Pair the two coordinates independently at every site. -/
 def pairIndex (A B : Tensor K S) :
@@ -16,6 +16,8 @@ def pairIndex (A B : Tensor K S) :
 @[simp] theorem coeff_product (A B : Tensor K S) (x : IndexTuple A.dim) (y : IndexTuple B.dim) :
     (product A B).coeff (pairIndex A B (x,y)) = A.coeff x * B.coeff y := by
   simp only [product, coeff_ofCoeffs, pairIndex, Equiv.coe_fn_mk, Equiv.symm_apply_apply]
+
+variable [Fintype S]
 
 @[simp] theorem coeff_directSum_left [Nonempty S] (A B : Tensor K S) (x : IndexTuple A.dim) :
     (directSum A B).coeff (fun i => Fin.castAdd (B.dim i) (x i)) = A.coeff x := by
@@ -83,5 +85,10 @@ theorem Restricts.product {A A' B B' : Tensor K S}
   rw [coeff_product, Finset.prod_mul_distrib]
   simp [pairIndex]
   ring
+
+/-- Contract one factor of each table by summing over their common index. -/
+def contract {P Q : Type*} (d : ℕ)
+    (A : P → Fin d → K) (B : Fin d → Q → K) (p : P) (q : Q) : K :=
+  ∑ t, A p t * B t q
 
 end SpectralPorts.Tensor

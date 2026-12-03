@@ -29,7 +29,7 @@ Each entry of the table is the coefficient of its corresponding basis vector. In
 
 **Example (the matrix multiplication tensor).** The three factors correspond to the two inputs and the output. Each factor has $n^2$ indices, one for each pair of row and column indices. The entry $M_n((i,j),(k,\ell),(p,q))$ is $1$ if $i=p$, $j=k$, and $\ell=q$, and $0$ otherwise. Thus the entries with output index $(p,q)$ select the products $A_{pj}B_{jq}$ that are summed to compute $(AB)_{pq}$.
 
-In Lean, [Tensor.lean](SpectralPorts/Tensor.lean) bundles the dimensions and the tensor product vector. Use `Tensor.ofCoeffs` to construct a tensor from its entries and `T.coeff x` to read an entry. The linear equivalence between the tensor product and the tables is `SiteTensor.coordinateEquiv` in [Sites.lean](SpectralPorts/Sites.lean).
+In Lean, [Tensor.lean](SpectralPorts/Tensor.lean) defines `OrderTensor K r` as a shape and a coefficient table with `r` numbered factors. Use `Tensor.ofCoeffs` to construct a tensor from its entries and `T.coeff x` to read an entry. Use `T.val` for the corresponding tensor product vector. The linear equivalence is `SiteTensor.coordinateEquiv` in [Sites.lean](SpectralPorts/Sites.lean).
 
 ### Worked examples over the two-element field
 
@@ -270,14 +270,17 @@ The left expectation samples a uniformly random directed edge, counting multipli
 
 The field $K$ **has ports** if there exist a degree bound $D$ and a constant $\gamma>0$ such that, for every $N$, there is a Strassen expander over $K$ on at least $\max(2,N)$ vertices with positive degree at most $D$ and expansion $\gamma$.
 
-In Lean, `F2HasPorts` states this for $K=\mathbb F_2$ using the equivalent inequality $\mathrm{PairEnergy}(d)\le C\,\mathrm{EdgeEnergy}_G(d)$ for every spectral placement, where $C=1/\gamma$.
+In Lean, `F2HasPorts` specializes `HasPorts` to $K=\mathbb F_2$. The definition uses `IsStrassenExpander` with the same expansion constant $\gamma$ as above.
 
 ### Reading the code
 
 | Definitions above | Lean declarations |
 | --- | --- |
-| Tensor coordinates, restriction, product, direct sum, binary wire | [Tensor.lean](SpectralPorts/Tensor.lean) |
-| Spectral point, wire distance, placement | [Placement.lean](SpectralPorts/Placement.lean) |
-| Regular multigraph, energies, ports hypothesis | [Ports.lean](SpectralPorts/Ports.lean) |
+| Tensor definition and coefficient operations | [Tensor.lean](SpectralPorts/Tensor.lean), [Operations.lean](SpectralPorts/Operations.lean) |
+| Tensor networks and contraction | [Network.lean](SpectralPorts/Network.lean) |
+| Spectral point on numbered factors | [SpectralPoint.lean](SpectralPorts/SpectralPoint.lean) |
+| Binary wires and the wire restriction theorem | [Wire.lean](SpectralPorts/Wire.lean) |
+| Wire distances, spectral placements, Strassen metrics | [Placement.lean](SpectralPorts/Placement.lean) |
+| Regular multigraphs, Strassen expanders, ports | [Ports.lean](SpectralPorts/Ports.lean) |
 
 The project currently states the hypothesis. With Elan installed, build from the repository root with `lake update`, `lake exe cache get`, and `lake build`, in that order.

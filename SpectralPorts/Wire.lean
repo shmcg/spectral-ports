@@ -4,7 +4,29 @@ namespace SpectralPorts.Tensor
 
 open scoped Classical
 
-variable {K : Type} [Field K] {S : Type*} [Fintype S]
+variable {K : Type} [Field K] {S : Type*}
+
+/-- The two-factor binary wire is the identity coefficient table on two bits. -/
+def binaryWire (K : Type) [Field K] : OrderTensor K 2 :=
+  ofCoeffs (fun _ => 2) fun x => if x 0 = x 1 then 1 else 0
+
+/-- Endpoints have dimension two. Every unused leg has dimension one. -/
+noncomputable def wire (u v : S) : Tensor K S := by
+  classical
+  exact ofCoeffs (fun i => if i = u ∨ i = v then 2 else 1) fun x =>
+    if (x u).val = (x v).val then 1 else 0
+
+theorem wire_comm (u v : S) : wire (K := K) u v = wire v u := by
+  classical
+  let m (a b : S) (i : S) : ℕ := if i = a ∨ i = b then 2 else 1
+  let table (dim : S → ℕ) (a b : S) : Tensor K S :=
+    ofCoeffs dim fun x => if (x a).val = (x b).val then 1 else 0
+  change table (m u v) u v = table (m v u) v u
+  have h : m v u = m u v := by
+    funext i
+    exact if_congr or_comm rfl rfl
+  rw [h]
+  simp only [table, eq_comm]
 
 /-- The unique supported tuple with the shared bit t. -/
 noncomputable def wireLabel (u v : S) (t : Fin 2) : IndexTuple (wire (K := K) u v).dim := by
@@ -38,6 +60,8 @@ private theorem eq_label_iff (u v : S) (t : Fin 2) (x : IndexTuple (wire (K := K
       rw [if_neg h] at hi
       omega
 
+variable [Fintype S]
+
 /-- Summing against a wire amounts to choosing its shared bit. -/
 theorem sum_wire (u v : S) (g : IndexTuple (wire (K := K) u v).dim → K) :
     ∑ x, (wire u v).coeff x * g x = ∑ t : Fin 2, g (wireLabel u v t) := by
@@ -54,6 +78,17 @@ theorem sum_wire (u v : S) (g : IndexTuple (wire (K := K) u v).dim → K) :
   simp_rw [expand, Finset.sum_mul]
   rw [Finset.sum_comm]
   simp [ite_mul]
+
+/-- Project every factor to its zero coordinate. -/
+theorem scalar_one_restricts_wire (u v : S) :
+    Restricts (scalar (1 : K)) (wire u v) := by
+  classical
+  refine ⟨fun _ _ y => if y.val = 0 then 1 else 0, fun x => ?_⟩
+  rw [sum_wire]
+  have h : ¬ ∀ i, ((wireLabel (K := K) u v 1) i).val = 0 := by
+    intro hall
+    simpa [wireLabel_val] using hall u
+  simp [scalar, Fin.sum_univ_two, Fintype.prod_boole, h, wireLabel_val]
 
 private theorem sum_wire_pair (a b c : S)
     (g : IndexTuple (product (wire (K := K) a b) (wire b c)).dim → K) :
