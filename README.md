@@ -246,27 +246,31 @@ $$
 
 For a tensor network with node set $V$, this gives a placement of its nodes. Evaluating their distances requires only the node assignment and the spectral point. The local tensors and paired slots specify a separate operation, network contraction. In the ports hypothesis below, $V$ is the vertex set of a graph, and its edges specify which vertex pairs enter the edge energy. The definition also gives distances for pairs with no edge between them.
 
+### Strassen metrics and expanders
+
+**Definition (Strassen metric).** A Strassen metric on a finite set $V$ over $K$ is a distance function induced by a spectral placement of $V$. In other words, choose a finite site set $S$, a spectral point $F$ over $K$ on those sites, and a map $f:V\to S$. Then
+
+$$
+d(u,v)=d_F\bigl(f(u),f(v)\bigr).
+$$
+
+We include pseudometrics in this definition, since distinct vertices can be placed at the same site.
+
+**Definition (Strassen expander).** A finite regular symmetric multigraph $G=(V,E)$ is a Strassen expander over $K$ with expansion $\gamma>0$ if every Strassen metric $d$ on $V$ over $K$ satisfies
+
+$$
+\mathbb E_{(u,v)\sim E}\bigl[d(u,v)^2\bigr]
+\ \ge\
+\gamma\,\mathbb E_{u,v\sim V}\bigl[d(u,v)^2\bigr].
+$$
+
+The left expectation samples a uniformly random directed edge, counting multiplicity. The right expectation samples two vertices independently and uniformly.
+
 ### The ports hypothesis
 
-Let $G$ be a regular symmetric multigraph with vertex set $V$ of size $n$. In coordinates, $m_{uv}=m_{vu}$ is the number of directed arcs from $u$ to $v$. Regularity means that $\sum_v m_{uv}=k$ for every $u$, where $k>0$ is the degree. There are $nk$ arcs altogether.
+The field $K$ **has ports** if there exist a degree bound $D$ and a constant $\gamma>0$ such that, for every $N$, there is a Strassen expander over $K$ on at least $\max(2,N)$ vertices with positive degree at most $D$ and expansion $\gamma$.
 
-For a placement with vertex distances $d$, define two averages.
-
-$$
-\mathrm{PairEnergy}(d)=\frac{1}{n^2}\sum_{u,v\in V}d(u,v)^2,
-\qquad
-\mathrm{EdgeEnergy}_G(d)=\frac{1}{nk}\sum_{u,v\in V}m_{uv}\,d(u,v)^2.
-$$
-
-The first samples two vertices independently and uniformly. The second samples a directed arc uniformly and uses its endpoints. Both sums are over ordered pairs.
-
-**Definition.** The field $K$ **has ports** if there exist a degree bound $D\in\mathbb{N}$ and a constant $\gamma>0$ with the following property. For every $N\in\mathbb{N}$, there exists a regular symmetric multigraph $G$ with at least $\max(2,N)$ vertices and degree at most $D$ such that **every spectral placement** of its vertices over $K$ satisfies
-
-$$
-\mathrm{PairEnergy}(d)\le\gamma\,\mathrm{EdgeEnergy}_G(d).
-$$
-
-The graph may depend on $N$. Once chosen, it must satisfy the inequality for every choice of $S$, $F$, and $f$. The proposition that this holds for $K=\mathbb{F}_2$ is called `F2HasPorts` in Lean.
+In Lean, `F2HasPorts` states this for $K=\mathbb F_2$ using the equivalent inequality $\mathrm{PairEnergy}(d)\le C\,\mathrm{EdgeEnergy}_G(d)$ for every spectral placement, where $C=1/\gamma$.
 
 ### Reading the code
 
@@ -274,6 +278,6 @@ The graph may depend on $N$. Once chosen, it must satisfy the inequality for eve
 | --- | --- |
 | Tensor coordinates, restriction, product, direct sum, binary wire | [Tensor.lean](SpectralPorts/Tensor.lean) |
 | Spectral point, wire distance, placement | [Placement.lean](SpectralPorts/Placement.lean) |
-| Regular multigraph, energies, ports | [Ports.lean](SpectralPorts/Ports.lean) |
+| Regular multigraph, energies, ports hypothesis | [Ports.lean](SpectralPorts/Ports.lean) |
 
 The project currently states the hypothesis. With Elan installed, build from the repository root with `lake update`, `lake exe cache get`, and `lake build`, in that order.
