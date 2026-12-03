@@ -4,137 +4,34 @@ This Lean project develops the definitions behind the ports hypothesis in OpenAI
 
 ## 1. Tensors, sites and wires
 
-**Definition.** Let $K$ be a field. Let $S$ be a finite set whose elements are called *sites*. We label each $s \in S$ with dimension $m_s$ via a function $m: S \to \mathbb{N}$. Define the set of *valid index tuples* with respect to $S$ and $m$, denoted $X = X(S, m)$, by
+Fix a field $K$ and write $[d]=\{0,\ldots,d-1\}$. An **order-$r$ tensor** of shape $(d_1,\ldots,d_r)$ is a table of elements of $K$, given by a function
 
 $$
-X = \lbrace x:S\to\mathbb{N}\mid x(s) < m_s\text{ for every }s\in S\rbrace.
+T:[d_1]\times\cdots\times[d_r]\longrightarrow K.
 $$
 
-Write $x_s=x(s)$. In coordinates, a **tensor** of this shape is specified by its coefficient function $T:X\to K$. Intrinsically it is a vector in the tensor product of the site spaces. The isomorphism below proves that these descriptions agree. 
+A vector is an order-one tensor, and an $m\times n$ matrix is an order-two tensor of shape $(m,n)$.
 
-**Example (a square matrix).** An $n\times n$ matrix over $K$ has two sites, row and column. Its dimension function assigns $n$ to each site, so its shape is $(n,n)$. Writing a valid tuple as $(i,j)$, the matrix is the function that sends $(i,j)$ to its entry in row $i$ and column $j$. The valid indices satisfy $0\le i<n$ and $0\le j<n$. For example, a $2\times 2$ matrix has indices 0 and 1 at each site. Counting from 0 through $n$ inclusive would give $n+1$ choices per site.
-
-**Example (the matrix multiplication tensor).** Fix $n\ge 1$. The tensor $M_n$ describes multiplication of two $n\times n$ matrices over $K$. It has three sites: the first input, the second input, and the output. An index at each site names one matrix entry, so it is convenient to label it by a pair $(i,j)$ of row and column indices. There are $n^2$ choices per site, giving shape $(n^2,n^2,n^2)$. In the numbered-index convention above, the pair $(i,j)$ is index $ni+j$.
-
-The coefficient at a tuple of three such pairs answers a specific question: does the product of the selected input entries contribute to the selected output entry? The matrix product rule gives
+Let $V_i=K^{d_i}$ be the $i$th **factor**, with standard basis $e^{(i)}_a$ for $a\in[d_i]$. The pure tensors
 
 $$
-M_n\bigl((i,j),(k,\ell),(p,q)\bigr)=
-\begin{cases}
-1 & \text{if } i=p,\ j=k,\ \ell=q,\\
-0 & \text{otherwise}.
-\end{cases}
+E_{(a_1,\ldots,a_r)}=e^{(1)}_{a_1}\otimes\cdots\otimes e^{(r)}_{a_r}
 $$
 
-For example, take $n=2$ and fix the output index $(0,1)$. Exactly two input pairs have coefficient one: first entry $(0,0)$ with second entry $(0,1)$, and first entry $(0,1)$ with second entry $(1,1)$. Multiplying the indicated entries and adding gives
+form a basis of $V_1\otimes\cdots\otimes V_r$. The table $T$ represents the vector
 
 $$
-(AB)_{01}=A_{00}B_{01}+A_{01}B_{11}.
+\sum_{(a_1,\ldots,a_r)\in[d_1]\times\cdots\times[d_r]}
+T(a_1,\ldots,a_r)\,E_{(a_1,\ldots,a_r)}.
 $$
 
-The coefficients of $M_n$ depend only on $n$ and the field. The same tensor gives the multiplication rule for every choice of input matrices $A,B$.
+Each entry of the table is the coefficient of its corresponding basis vector. In table form, $E_{(a_1,\ldots,a_r)}$ has a single $1$ at $(a_1,\ldots,a_r)$ and zeros everywhere else.
 
+**Sites.** We can name the factors by a finite set $S$ of **sites**. Give each site $s$ a dimension $m_s$ and write $X=\prod_{s\in S}[m_s]$ for the set of index tuples. Then a tensor of this shape is a function $T:X\to K$, or equivalently a vector in $\bigotimes_{s\in S}K^{m_s}$. Write $x_s$ for the index at site $s$ and $E_x$ for the basis vector indexed by $x\in X$.
 
-**The square-matrix example in Lean.** The declaration in [Tensor.lean](SpectralPorts/Tensor.lean) packages the shape and a vector in its indexed tensor product:
+**Example (the matrix multiplication tensor).** Use three sites for the two inputs and the output. Each has $n^2$ indices, one for each pair of row and column indices. The entry $M_n((i,j),(k,\ell),(p,q))$ is $1$ if $i=p$, $j=k$, and $\ell=q$, and $0$ otherwise. Thus the entries with output index $(p,q)$ select the products $A_{pj}B_{jq}$ that are summed to compute $(AB)_{pq}$.
 
-```lean
-structure Tensor (K : Type) [Field K] (S : Type*) where
-  dim : S → ℕ
-  val : SiteTensor K dim
-```
-
-Here `S` is the type of site labels. Given a subset `U : Set S`, its elements form the site type `↥U`. If the original shape is `m : S → ℕ`, its shape on those sites is `fun u : U => m u.val`. For a tensor `T`, the number `T.dim i` is the dimension at site `i`. A valid tuple `x` assigns to each site `i` a coordinate `x i : Fin (T.dim i)`. The type records the bound at that particular site. Reading the entry at the whole tuple is written `T.coeff x`.
-
-The following Lean example defines the $n\times n$ identity matrix over the two-element field for every natural number $n$. The two site labels are row and column.
-
-```lean
-import SpectralPorts
-
-open SpectralPorts
-
-inductive MatrixSite where
-  | row | column
-  deriving DecidableEq, Fintype
-
-noncomputable def identityTensor (n : ℕ) : Tensor (ZMod 2) MatrixSite :=
-  Tensor.ofCoeffs (fun _ => n) (fun x => if x .row = x .column then 1 else 0)
-
-example (n : ℕ) (x : MatrixSite → Fin n) :
-    (identityTensor n).coeff x = (if x .row = x .column then 1 else 0) := by
-  simp [identityTensor]
-```
-
-The shape `fun _ => n` gives each site $n$ possible indices. Thus `x .row` selects the row and `x .column` selects the column. The simplifier uses `Tensor.coeff_ofCoeffs`, the coordinate round-trip theorem.
-
-**Claim.** Fix the field $K$, the sites, and their dimensions, so that the set $X$ of valid tuples is fixed. The tensors of this shape form the vector space $K^X$ of all functions from $X$ to $K$, with pointwise addition and scalar multiplication.
-
-**Proof.** In coordinates, a tensor of this shape is represented by a function $T:X\to K$. For tensors $T,U$ and a scalar $a\in K$, define
-
-$$
-(T+U)(x)=T(x)+U(x),\qquad (aT)(x)=a\,T(x).
-$$
-
-Both right-hand sides belong to $K$ for each $x\in X$, so these formulas again define tensors of the same shape. The zero tensor is the constant function $0_X(x)=0$, and the additive inverse of $T$ is the function $(-T)(x)=-T(x)$.
-
-Two functions on $X$ are equal if their values agree at every $x\in X$. Thus we can check each vector-space axiom at a single arbitrary $x$. For example, distributivity follows from the field law in $K$:
-
-$$
-(a(T+U))(x)=a(T(x)+U(x))=aT(x)+aU(x)=(aT+aU)(x).
-$$
-
-The same pointwise check gives associativity and commutativity of addition, the zero and inverse laws, distributivity in the scalar argument, compatibility of scalar multiplication with multiplication in $K$, and the identity law $1T=T$. These are all the vector-space axioms. $\square$
-
-**Lean proof (fixed shape).** Fix `m` once and give the valid tuples a name. The following snippets use `import Mathlib`.
-
-```lean
-abbrev IndexTuple {S : Type*} (m : S → ℕ) :=
-  (i : S) → Fin (m i)
-
-example (K : Type) [Field K] {S : Type*} (m : S → ℕ) :
-    Module K (IndexTuple m → K) := inferInstance
-```
-
-Lean calls a vector space over a field a `Module`. The argument to `inferInstance` is implicit: Lean reads the goal and finds the existing pointwise module structure on functions. This applies to the type of coefficient tables for this particular `m`. The bundled type `Tensor K S` also allows other shapes. To prove a particular equality of tables pointwise, use `funext x` to reduce the goal to equality of their entries at `x`.
-
-**Claim (standard basis).** For each $x\in X$, define $E_x:X\to K$ by setting $E_x(y)=1$ if $y=x$ and $E_x(y)=0$ otherwise. The functions $E_x$ form a basis of $K^X$. Every tensor $T$ has the unique expansion
-
-$$
-T=\sum_{x\in X}T(x)E_x.
-$$
-
-**Proof.** Evaluate a linear combination with coefficients $a_x\in K$ at any $y\in X$. The only surviving term is the one indexed by $y$, so its value is $a_y$. Hence the combination equals $T$ exactly when $a_y=T(y)$ for every $y$. This proves existence and uniqueness. $\square$
-
-For a matrix of dimensions 2 by 3, these are the six matrices with a single one. The coefficient of the basis matrix with its one in row $i$ and column $j$ is precisely the entry $T(i,j)$.
-
-**Lean proof (standard basis).** Mathlib packages linear independence and spanning together in the type `Basis`. For any finite index type `X`, the following term supplies both parts of the claim.
-
-```lean
-example (K X : Type) [Field K] [Fintype X] [DecidableEq X] :
-    Basis X K (X → K) := Pi.basisFun K X
-```
-
-Read `Basis X K (X → K)` as “a basis indexed by `X`, over scalars `K`, for the space `X → K`.” Take `X := IndexTuple m`. Applied to `x`, this basis gives the single-entry function at `x`. For a basis `b`, `b.repr T` gives the coordinates of `T`. Here its coordinate at `x` is just `T x`, exactly the coefficient appearing in the displayed expansion.
-
-**Claim (tensor product over the sites).** Write $I_s$ for the valid indices at site $s$, so $X=\prod_{s\in S}I_s$. Let $V_s=K^{I_s}$ be the space of functions $I_s\to K$. There is a canonical linear isomorphism
-
-$$
-\Phi:\bigotimes_{s\in S}V_s\longrightarrow K^X,
-\qquad
-\Phi\left(\bigotimes_{s\in S}v_s\right)(x)=\prod_{s\in S}v_s(x_s).
-$$
-
-In words, choose a function $v_s$ at each site. To get a single value at the tuple $x$, evaluate each function at its own coordinate and multiply the answers. For two sites, this gives the outer product matrix with entries $u(i)v(j)$.
-
-**Proof.** The formula is linear in each local vector when all the others are held fixed. By the defining property of the tensor product, it gives a linear map $\Phi$. For each $j\in I_s$, let $e^{(s)}_j$ be the local basis function equal to one at $j$ and zero elsewhere. Then
-
-$$
-\Phi\left(\bigotimes_{s\in S}e^{(s)}_{x_s}\right)(y)
-=\prod_{s\in S}e^{(s)}_{x_s}(y_s)=E_x(y).
-$$
-
-Indeed, the product equals one precisely when $y_s=x_s$ at every site. Thus $\Phi$ sends the tensor products of the local basis vectors, which form a basis of its domain, bijectively onto the standard basis of $K^X$. It is therefore an isomorphism. $\square$
-
-**Lean proof.** In [Sites.lean](SpectralPorts/Sites.lean), `SiteTensor.coordinateEquiv` gives the linear equivalence for every shape. Its forward map extends the product-of-entries formula by the universal property. Its inverse sends each single-entry basis function to the corresponding pure tensor. The inverse laws follow by checking these maps on the coordinate basis and on tuples of local basis vectors, respectively. The theorem `SiteTensor.coordinateEquiv_tprod` states the displayed formula on pure tensors.
+In Lean, [Tensor.lean](SpectralPorts/Tensor.lean) bundles the dimensions and the tensor product vector. Use `Tensor.ofCoeffs` to construct a tensor from its entries and `T.coeff x` to read an entry. The linear equivalence between the tensor product and the tables is `SiteTensor.coordinateEquiv` in [Sites.lean](SpectralPorts/Sites.lean).
 
 ### Binary wires
 
