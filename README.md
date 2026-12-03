@@ -256,6 +256,14 @@ $$
 
 We include pseudometrics in this definition, since distinct vertices can be placed at the same site.
 
+**Example (cut metrics over any field).** Partition the sites into two nonempty sets $A$ and $B$. Use the rank of the matrix flattening across $A\mid B$ as the spectral point. The rows of this matrix are indexed by tuples on $A$, and the columns by tuples on $B$. Local maps act by left and right matrix multiplication, the grouped product becomes a Kronecker product up to reindexing, and direct sum gives a block diagonal matrix, with possible zero rows and columns. Hence matrix rank satisfies the spectral-point axioms.
+
+A wire crossing $A\mid B$ flattens to the two-by-two identity, so its price is $2$. A wire with both ends on the same side flattens to a rank-one matrix, so its price is $1$. The resulting distance is $1$ across the cut and $0$ within each side. In particular, any bipartition of $V$ gives a Strassen metric by placing all vertices on each side at a common site.
+
+**Example (weighted cut metrics over $\mathbb C$).** Let $\theta$ be a probability distribution on the nontrivial bipartitions of $S$. The lower quantum functional of Christandl, Vrana, and Zuiddam is a spectral point for these weights when the chosen cuts are pairwise noncrossing. For a single wire, the entropy across a cut is at most one bit if the cut separates its ends and zero otherwise. The original normalized wire attains these bounds simultaneously. Thus the logarithm of the wire price is the total weight of the cuts separating its ends. [Universal points in the asymptotic spectrum of tensors](https://arxiv.org/abs/1709.07851)
+
+For example, take the three singleton cuts on $S=\{a,b,c\}$ with equal weights. Each pair of distinct sites is separated by two cuts, giving the equilateral metric with distance $2/3$.
+
 **Definition (Strassen expander).** A finite regular symmetric multigraph $G=(V,E)$ is a Strassen expander over $K$ with expansion $\gamma>0$ if every Strassen metric $d$ on $V$ over $K$ satisfies
 
 $$
