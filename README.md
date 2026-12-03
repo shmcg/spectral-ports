@@ -147,7 +147,7 @@ More generally, a factor graph may specify an unnormalized weight by multiplying
 
 **Example (edge labels on a simplicial complex).** Assign a bit $x_e$ to each edge of a finite simplicial complex. At each triangle with boundary edges $e,f,g$, put a three-slot tensor that accepts exactly when $x_e+x_f+x_g=0$ modulo two. Use an equality tensor at each edge to share its bit among the triangles containing it. An edge in no triangle contributes a scalar 2. Over $\mathbb Q$ the contraction counts the binary edge labelings satisfying every triangle equation, called 1-cocycles over $\mathbb F_2$. For a single filled triangle the count is four: any two bits determine the third. For its unfilled boundary the count is eight. These complexes have the same vertices and edges. The triangle tensor records the extra face.
 
-#### Application to counting satisfying assignments
+### Application to counting satisfying assignments
 
 **The contraction problem.** The input is a bipartite multigraph $G$ and a description of a tensor $T_v$ at each vertex. Each edge carries one bit. Write $\delta(v)$ for the ordered list of edges incident to $v$. Given an assignment $x$ of bits to all edges, the tuple $x|_{\delta(v)}$ selects one entry of $T_v$. The output is the single ring element
 
@@ -225,7 +225,7 @@ $$
 
 Only the middle pairs $(0,0)$ and $(1,1)$ enter this sum. Thus the same path gives a three-site tensor when we group its wire indices and a single wire between its endpoints when we contract the middle pair.
 
-**Contraction at site $b$.** We first give the three-site case of the [general contraction operation](#tensor-operations). Let the sites be $a,b,c$, in that order. Let $A$ have shape $(2,2,1)$ and $B$ have shape $(1,2,2)$. Write $A(i,j)$ for $A(i,j,0)$ and $B(k,\ell)$ for $B(0,k,\ell)$. Define $A\star_b B$ to be the tensor of shape $(2,1,2)$ with entries
+**Contraction at site $b$.** We first give the three-site case of the [general contraction operation](#2-tensor-operations). Let the sites be $a,b,c$, in that order. Let $A$ have shape $(2,2,1)$ and $B$ have shape $(1,2,2)$. Write $A(i,j)$ for $A(i,j,0)$ and $B(k,\ell)$ for $B(0,k,\ell)$. Define $A\star_b B$ to be the tensor of shape $(2,1,2)$ with entries
 
 $$
 (A\star_b B)(i,0,\ell)
