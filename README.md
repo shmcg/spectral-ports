@@ -2,7 +2,7 @@
 
 This Lean project develops the definitions behind the ports hypothesis in OpenAI’s *Euclidean geometry in the asymptotic spectrum of tensors* (Definition 11.1). The starting point is a matrix over the two-element field. The goal is to state an inequality about graphs.
 
-## 1. Tensors, sites and wires
+## 1. Tensors
 
 Fix a field $K$ and write $[d]=\{0,\ldots,d-1\}$. An **order-$r$ tensor** of shape $(d_1,\ldots,d_r)$ is a table of elements of $K$, given by a function
 
@@ -27,37 +27,24 @@ $$
 
 Each entry of the table is the coefficient of its corresponding basis vector. In table form, $E_{(a_1,\ldots,a_r)}$ has a single $1$ at $(a_1,\ldots,a_r)$ and zeros everywhere else.
 
-**Sites.** We can name the factors by a finite set $S$ of **sites**. Give each site $s$ a dimension $m_s$ and write $X=\prod_{s\in S}[m_s]$ for the set of index tuples. Then a tensor of this shape is a function $T:X\to K$, or equivalently a vector in $\bigotimes_{s\in S}K^{m_s}$. Write $x_s$ for the index at site $s$ and $E_x$ for the basis vector indexed by $x\in X$.
-
-**Example (the matrix multiplication tensor).** Use three sites for the two inputs and the output. Each has $n^2$ indices, one for each pair of row and column indices. The entry $M_n((i,j),(k,\ell),(p,q))$ is $1$ if $i=p$, $j=k$, and $\ell=q$, and $0$ otherwise. Thus the entries with output index $(p,q)$ select the products $A_{pj}B_{jq}$ that are summed to compute $(AB)_{pq}$.
-
-In Lean, [Tensor.lean](SpectralPorts/Tensor.lean) bundles the dimensions and the tensor product vector. Use `Tensor.ofCoeffs` to construct a tensor from its entries and `T.coeff x` to read an entry. The linear equivalence between the tensor product and the tables is `SiteTensor.coordinateEquiv` in [Sites.lean](SpectralPorts/Sites.lean).
+**Example (the matrix multiplication tensor).** The three factors correspond to the two inputs and the output. Each factor has $n^2$ indices, one for each pair of row and column indices. The entry $M_n((i,j),(k,\ell),(p,q))$ is $1$ if $i=p$, $j=k$, and $\ell=q$, and $0$ otherwise. Thus the entries with output index $(p,q)$ select the products $A_{pj}B_{jq}$ that are summed to compute $(AB)_{pq}$.
 
 ### Binary wires
 
-**Definition.** Fix a field $K$, a finite set of sites $S$, and distinct endpoints $u,v\in S$. Give $u$ and $v$ dimension two and every other site dimension one. The **binary wire** $W_{uv}:X\to K$ is the tensor defined by
+A **binary wire** is the order-two tensor with shape $(2,2)$ whose entry at $(i,j)$ is $1$ when $i=j$ and $0$ otherwise. In matrix form and in the tensor product basis, it is
 
 $$
-W_{uv}(x)=
-\begin{cases}
-1 & \text{if } x_u=x_v,\\
-0 & \text{if } x_u\ne x_v.
-\end{cases}
+W=\begin{pmatrix}1&0\\0&1\end{pmatrix}
+=e^{(1)}_0\otimes e^{(2)}_0+e^{(1)}_1\otimes e^{(2)}_1.
 $$
 
-Here $x_u$ and $x_v$ each range over the bits 0 and 1. Every other coordinate can only be 0.
+### Wires on sites
 
-**Example (a wire on two sites).** Let the two sites be $u$ and $v$. Each has dimension two, so the wire has shape $(2,2)$. The row index is the bit at $u$, and the column index is the bit at $v$. In row and column order 0, 1, the coefficient matrix is
+We can name the factors by a finite set $S$ of **sites**. Give each site $s$ a dimension $m_s$ and write $X=\prod_{s\in S}[m_s]$ for the set of index tuples. Then a tensor of this shape is a function $T:X\to K$, or equivalently a vector in $\bigotimes_{s\in S}K^{m_s}$. Write $x_s$ for the index at site $s$ and $E_x$ for the basis vector indexed by $x\in X$.
 
-```math
-W_{uv} = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}.
-```
+To place a binary wire between distinct sites $u,v\in S$, put its two factors at $u$ and $v$ and give every other site dimension one. The resulting tensor $W_{uv}$ has entry $W(x_u,x_v)$ at $x\in X$. The sole index at each other site is $0$.
 
-This is the two-by-two identity matrix. Its diagonal entries are one because the endpoint bits agree. Its standard basis expansion is
-
-$$
-W_{uv} = E_{(0,0)} + E_{(1,1)}.
-$$
+In Lean, [Tensor.lean](SpectralPorts/Tensor.lean) bundles the dimensions and the tensor product vector. Use `Tensor.ofCoeffs` to construct a tensor from its entries and `T.coeff x` to read an entry. The linear equivalence between the tensor product and the tables is `SiteTensor.coordinateEquiv` in [Sites.lean](SpectralPorts/Sites.lean).
 
 **Contraction at site $b$.** We first give the three-site case of the [general contraction operation](#tensor-operations). Let the sites be $a,b,c$, in that order. Let $A$ have shape $(2,2,1)$ and $B$ have shape $(1,2,2)$. Write $A(i,j)$ for $A(i,j,0)$ and $B(k,\ell)$ for $B(0,k,\ell)$. Define $A\star_b B$ to be the tensor of shape $(2,1,2)$ with entries
 
@@ -141,7 +128,7 @@ $$
 C(p,q)=\sum_{t\in I}A(p,t)B(t,q).
 $$
 
-The outer tuples $p$ and $q$ stay fixed during the sum. For two matrices this formula is matrix multiplication. In the [two-wire example](#binary-wires), $d=2$ and the two chosen indices belong to the middle site. Keeping that site with dimension one gives the equivalent notation $C(i,0,\ell)$.
+The outer tuples $p$ and $q$ stay fixed during the sum. For two matrices this formula is matrix multiplication. In the [two-wire example](#wires-on-sites), $d=2$ and the two chosen indices belong to the middle site. Keeping that site with dimension one gives the equivalent notation $C(i,0,\ell)$.
 
 In vector-space terms, contraction uses a bilinear pairing $\beta:U\times V\to K$ on the two chosen factors. It sends $(p'\otimes u)\otimes(v\otimes q')$ to $\beta(u,v)(p'\otimes q')$ and extends linearly. The displayed sum uses the pairing that is one on matching basis indices and zero on distinct indices. When $V=U^*$, evaluation gives a pairing without choosing a basis: $\beta(u,\lambda)=\lambda(u)$.
 
@@ -253,7 +240,7 @@ A spectral point is a function $F:\mathcal T_S(K)\to\mathbb R_{\ge 0}$ satisfyin
 
 **Example.** With two sites, matrix rank over $K$ is a spectral point. Multiplying a matrix on the left and right cannot increase its rank. Ranks multiply under the Kronecker product and add under block diagonal sum. The same rank function accepts rectangular matrices of every shape over the fixed field. For instance, the two-by-two identity has value $2$.
 
-**Definition (wire distance).** Fix a spectral point $F$ and let $W_{ij}$ be the binary wire from [Section 1](#binary-wires). Its **wire distance** in unit scale is $d_F(i,j)=\log_2 F(W_{ij})$, with $d_F(i,i)=0$ by definition. The logarithm is defined because projecting both ends onto their zero-index coordinates restricts the wire to $\mathbf{1}$. Monotonicity gives $F(W_{ij})\ge 1$. For the two-site rank example, the distance between the sites is $\log_2 2=1$.
+**Definition (wire distance).** Fix a spectral point $F$ and let $W_{ij}$ be the binary wire from [Section 1](#wires-on-sites). Its **wire distance** in unit scale is $d_F(i,j)=\log_2 F(W_{ij})$, with $d_F(i,i)=0$ by definition. The logarithm is defined because projecting both ends onto their zero-index coordinates restricts the wire to $\mathbf{1}$. Monotonicity gives $F(W_{ij})\ge 1$. For the two-site rank example, the distance between the sites is $\log_2 2=1$.
 
 **Definition (spectral placement).** A placement of a vertex set $V$ is a triple $(S,F,f)$ consisting of a finite site set $S$, a spectral point $F$ on $S$, and a function $f:V\to S$. This gives the vertex pair $u,v$ the distance $d(u,v)=d_F(f(u),f(v))$. Several vertices can occupy one site.
 
