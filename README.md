@@ -1,6 +1,6 @@
-# Spectral ports over the two-element field
+# Tensors, spectral points and Strassen expanders
 
-This Lean project develops the definitions behind the ports hypothesis in OpenAI’s *Euclidean geometry in the asymptotic spectrum of tensors* (Definition 11.1). The starting point is a matrix over the two-element field. The goal is to state an inequality about graphs.
+This Lean project develops the definitions behind the ports hypothesis in OpenAI’s *Euclidean geometry in the asymptotic spectrum of tensors* (Definition 11.1). 
 
 ## 1. Tensors
 
