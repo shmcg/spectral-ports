@@ -264,6 +264,21 @@ A wire crossing $A\mid B$ flattens to the two-by-two identity, so its price is $
 
 For example, take the three singleton cuts on $S=\{a,b,c\}$ with equal weights. Each pair of distinct sites is separated by two cuts, giving the equilateral metric with distance $2/3$.
 
+**Example (points on the real line).** Take sites $x_1<\cdots<x_r$ on $\mathbb R$, with $r\ge 2$. Give the prefix cut after $x_i$ weight
+
+$$
+\theta_i=\frac{x_{i+1}-x_i}{x_r-x_1}.
+$$
+
+The prefix cuts are nested, hence pairwise noncrossing. Vrana and Zuiddam's noncrossing upper quantum functional gives a complex spectral point whose log wire prices are the total weights of the separating cuts. For $a<b$, the cuts separating $x_a$ from $x_b$ are exactly those after $x_a,\ldots,x_{b-1}$. Thus
+
+$$
+d_F(x_a,x_b)=\sum_{i=a}^{b-1}\theta_i
+=\frac{x_b-x_a}{x_r-x_1}.
+$$
+
+This realizes the ordinary line distance divided by the diameter. The same construction works over $\mathbb R$ by evaluating the complex spectral point on real tensors after extending scalars. Graph vertices can share a site if they have the same coordinate. [Vrana and Zuiddam, Corollary 6.15](https://arxiv.org/abs/2611.34664)
+
 **Definition (Strassen expander).** A finite regular symmetric multigraph $G=(V,E)$ is a Strassen expander over $K$ with expansion $\gamma>0$ if every Strassen metric $d$ on $V$ over $K$ satisfies
 
 $$
