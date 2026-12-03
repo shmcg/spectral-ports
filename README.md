@@ -177,24 +177,18 @@ Take $s=n+m$, $p=n+1$, and $\ell=1$. Each satisfying assignment to the occurring
 
 ## 4. Spectral prices, placements, and wires
 
-### Sites and spectral points
+### Spectral points
 
-We can name the factors by a finite set $S$ of **sites**. Give each site $s$ a dimension $m_s$ and write $X=\prod_{s\in S}[m_s]$ for the set of index tuples. Then a tensor of this shape is a function $T:X\to K$, or equivalently a vector in $\bigotimes_{s\in S}K^{m_s}$. Write $x_s$ for the index at site $s$ and $E_x$ for the basis vector indexed by $x\in X$.
+**Definition (spectral point).** Fix a field $K$ and an order $r\ge 1$. A spectral point assigns a price to every order-$r$ tensor over $K$, across all shapes. Write $\mathcal T_r(K)$ for this collection.
 
-**Definition (spectral point).** Fix a field $K$ and a finite set of sites $S$. For each shape $m:S\to\mathbb N$, let $X_m$ be its set of valid index tuples as defined above. Write $\mathcal T_S(K)$ for the set of all pairs $(m,T)$ where $m$ is such a shape and $T:X_m\to K$ is a coefficient function. In symbols, this is the disjoint union
+A spectral point is a function $F:\mathcal T_r(K)\to\mathbb R_{\ge 0}$ that assigns a price to each tensor and satisfies the four axioms below. Equivalently, $F$ gives one function on each fixed-shape space. The axioms relate those functions across shapes. For instance, knowing $F(A)$ and $F(B)$ determines $F(A\oplus B)$, whose dimension at each factor is the sum of the corresponding dimensions of $A$ and $B$.
 
-$$
-\mathcal T_S(K)=\bigsqcup_{m:S\to\mathbb N} K^{X_m}.
-$$
-
-A spectral point is a function $F:\mathcal T_S(K)\to\mathbb R_{\ge 0}$ that assigns a price to each tensor and satisfies the four axioms below. We abbreviate $F(m,T)$ to $F(T)$ when the shape is understood. Equivalently, $F$ gives one function on each fixed-shape space. The axioms relate those functions across shapes. For instance, knowing $F(A)$ and $F(B)$ determines $F(A\oplus B)$, whose dimension at each site is the sum of the corresponding dimensions of $A$ and $B$.
-
-1. **Normalization.** Give every site dimension one, so the array has just one entry. For the arrays $\mathbf{0}$ and $\mathbf{1}$ with entry zero and one, respectively, $F(\mathbf{0})=0$ and $F(\mathbf{1})=1$.
+1. **Normalization.** Give every factor dimension one, so the array has just one entry. For the arrays $\mathbf{0}$ and $\mathbf{1}$ with entry zero and one, respectively, $F(\mathbf{0})=0$ and $F(\mathbf{1})=1$.
 2. **Monotonicity.** If $A\preceq B$, then $F(A)\le F(B)$.
 3. **Multiplication.** $F(A\otimes B)=F(A)F(B)$.
 4. **Addition.** $F(A\oplus B)=F(A)+F(B)$.
 
-**Example.** With two sites, matrix rank over $K$ is a spectral point. Multiplying a matrix on the left and right cannot increase its rank. Ranks multiply under the Kronecker product and add under block diagonal sum. The same rank function accepts rectangular matrices of every shape over the fixed field. For instance, the two-by-two identity has value $2$.
+**Example.** For order-two tensors, matrix rank over $K$ is a spectral point. Multiplying a matrix on the left and right cannot increase its rank. Ranks multiply under the Kronecker product and add under block diagonal sum. The same rank function accepts rectangular matrices of every shape over the fixed field. For instance, the two-by-two identity has value $2$.
 
 ### Binary wires
 
@@ -206,6 +200,10 @@ W=\begin{pmatrix}1&0\\0&1\end{pmatrix}
 $$
 
 ### Wires on sites
+
+We can name the factors by a finite set $S$ of **sites**. Give each site $s$ a dimension $m_s$ and write $X=\prod_{s\in S}[m_s]$ for the set of index tuples. Then a tensor of this shape is a function $T:X\to K$, or equivalently a vector in $\bigotimes_{s\in S}K^{m_s}$. Write $x_s$ for the index at site $s$ and $E_x$ for the basis vector indexed by $x\in X$.
+
+Numbering the factors identifies these tensors with order-$|S|$ tensors, so a spectral point can price them. The site labels let us talk about which pair of points a wire connects.
 
 We can name the factors by a finite set $S$ of **sites**. Give each site $s$ a dimension $m_s$ and write $X=\prod_{s\in S}[m_s]$ for the set of index tuples. Then a tensor of this shape is a function $T:X\to K$, or equivalently a vector in $\bigotimes_{s\in S}K^{m_s}$. Write $x_s$ for the index at site $s$ and $E_x$ for the basis vector indexed by $x\in X$.
 
@@ -242,7 +240,7 @@ $$
 
 **Lean theorem.** `Tensor.wire_restricts_product` expresses this calculation as $W_{ac}\preceq W_{ab}\otimes W_{bc}$. The right side is the resource: two wires. The left side is what the local maps produce. The helper lemma `Tensor.sum_wire` says that when a sum is weighted by a wire, only the two assignments indexed by its shared bit contribute. Applying it once per wire leaves two bits at $b$. Testing equality there leaves precisely the single sum over $t$ above. [Wire.lean](SpectralPorts/Wire.lean)
 
-**Definition (wire distance).** Fix a spectral point $F$ and let $W_{ij}$ be the [binary wire](#binary-wires) between sites $i$ and $j$. Its **wire distance** in unit scale is $d_F(i,j)=\log_2 F(W_{ij})$, with $d_F(i,i)=0$ by definition. The logarithm is defined because projecting both ends onto their zero-index coordinates restricts the wire to $\mathbf{1}$. Monotonicity gives $F(W_{ij})\ge 1$. For the two-site rank example, the distance between the sites is $\log_2 2=1$.
+**Definition (wire distance).** Fix a spectral point $F$ and let $W_{ij}$ be the [binary wire](#binary-wires) between sites $i$ and $j$. Its **wire distance** in unit scale is $d_F(i,j)=\log_2 F(W_{ij})$, with $d_F(i,i)=0$ by definition. The logarithm is defined because projecting both ends onto their zero-index coordinates restricts the wire to $\mathbf{1}$. Monotonicity gives $F(W_{ij})\ge 1$. For the two-site rank example, the distance between the sites is $\log_2 2=1$. The prices of the wires give the geometry on $S$. A placement then uses that geometry to assign distances to graph vertices.
 
 **Definition (spectral placement).** A placement of a vertex set $V$ is a triple $(S,F,f)$ consisting of a finite site set $S$, a spectral point $F$ on $S$, and a function $f:V\to S$. This gives the vertex pair $u,v$ the distance $d(u,v)=d_F(f(u),f(v))$. Several vertices can occupy one site.
 
